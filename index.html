@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MentalMath" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MentalMath Pro — Daily Mental Maths & Active Recall</title>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#0f172a',
+            surface: '#1e293b',
+            surfaceHover: '#283548',
+            brand: '#3b82f6',
+            brandHover: '#2563eb',
+            ok: '#22c55e',
+            err: '#ef4444',
+          },
+          keyframes: {
+            fadeIn: {
+              '0%': { opacity: '0', transform: 'translateY(6px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            shake: {
+              '0%, 100%': { transform: 'translateX(0)' },
+              '20%, 60%': { transform: 'translateX(-6px)' },
+              '40%, 80%': { transform: 'translateX(6px)' },
+            },
+            pop: {
+              '0%': { transform: 'scale(0.97)' },
+              '50%': { transform: 'scale(1.02)' },
+              '100%': { transform: 'scale(1)' },
+            }
+          },
+          animation: {
+            fadeIn: 'fadeIn 0.22s ease-out forwards',
+            shake: 'shake 0.32s ease-in-out',
+            pop: 'pop 0.22s ease-out',
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-[#0f172a] text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-blue-500/30 selection:text-blue-200">
+
+  <!-- ========================================================= -->
+  <!-- TOP HEADER & PERSISTENT 5-MODE NAVIGATION                 -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-30 bg-[#0f172a]/95 backdrop-blur border-b border-slate-800">
+    <div class="max-w-3xl mx-auto px-4 pt-3.5 pb-2.5 flex items-center justify-between gap-3">
+      <button id="brand-btn" type="button" class="flex items-center gap-2.5 group focus:outline-none rounded-xl">
+        <div class="w-9 h-9 rounded-xl bg-[#3b82f6] text-white flex items-center justify-center font-extrabold text-lg shadow-lg shadow-blue-500/20 group-hover:bg-[#2563eb] transition-colors">
+          ∑
+        </div>
+        <div class="text-left">
+          <span class="block font-extrabold text-slate-100 leading-tight tracking-tight text-base sm:text-lg">
+            MentalMath <span class="text-[#3b82f6]">Pro</span>
+          </span>
+          <span class="block text-[11px] text-slate-400 font-medium">Daily Active Recall Studio</span>
+        </div>
+      </button>
+
+      <!-- Sound Toggle -->
+      <button
+        id="sound-toggle-btn"
+        type="button"
+        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-200 bg-[#1e293b] border border-slate-700 hover:bg-slate-700 active:scale-95 transition-all"
+        aria-label="Toggle sound effects"
+      >
+        <span id="sound-icon" aria-hidden="true">🔊</span>
+        <span id="sound-label">Sound ON</span>
+      </button>
+    </div>
+
+    <!-- Persistent 5-Mode Navigation Bar -->
+    <nav class="max-w-3xl mx-auto px-3 pb-2.5 overflow-x-auto" aria-label="Practice Modes">
+      <div id="main-nav" class="flex items-center gap-1.5 min-w-max sm:grid sm:grid-cols-5">
+        <button type="button" data-nav="drill" class="nav-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-center">
+          ⚡ 10-Min Drill
+        </button>
+        <button type="button" data-nav="arithmetic" class="nav-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-center">
+          ± Arithmetic
+        </button>
+        <button type="button" data-nav="tables" class="nav-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-center">
+          × Tables
+        </button>
+        <button type="button" data-nav="powers" class="nav-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-center">
+          x² Sq & Cubes
+        </button>
+        <button type="button" data-nav="percent" class="nav-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-center">
+          % ↔ Fractions
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- MAIN CONTENT AREA                                         -->
+  <!-- ========================================================= -->
+  <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-5 flex flex-col">
+
+    <!-- Inline Toast / Status Message (Replaces alert/confirm) -->
+    <div id="toast-banner" class="hidden mb-4 px-4 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs sm:text-sm font-semibold text-center animate-fadeIn"></div>
+
+    <!-- ======================================================= -->
+    <!-- MODE 1: 10-MIN DAILY DRILL SETUP                        -->
+    <!-- ======================================================= -->
+    <section id="view-drill" class="view-section bg-[#1e293b] rounded-2xl border border-slate-800 p-5 sm:p-7 shadow-xl animate-fadeIn">
+      <div class="mb-6">
+        <span class="inline-block px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-400 text-xs font-bold uppercase tracking-wider mb-2">
+          Active Recall Sprint
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">10-Minute Daily Drill</h1>
+        <p class="text-sm text-slate-400 mt-1">
+          Rapid-fire continuous questions until the clock hits 00:00. Build speed, streak, and mental stamina.
+        </p>
+      </div>
+
+      <!-- Duration Selector -->
+      <div class="mb-6">
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Sprint Duration</label>
+        <div id="drill-duration-group" class="grid grid-cols-4 gap-2">
+          <button type="button" data-mins="3" class="drill-dur-btn py-2.5 rounded-xl text-sm font-bold border transition-all">3 min</button>
+          <button type="button" data-mins="5" class="drill-dur-btn py-2.5 rounded-xl text-sm font-bold border transition-all">5 min</button>
+          <button type="button" data-mins="10" class="drill-dur-btn py-2.5 rounded-xl text-sm font-bold border transition-all">10 min</button>
+          <button type="button" data-mins="15" class="drill-dur-btn py-2.5 rounded-xl text-sm font-bold border transition-all">15 min</button>
+        </div>
+      </div>
+
+      <!-- Topic Mix Chips -->
+      <div class="mb-7">
+        <div class="flex items-center justify-between mb-2.5">
+          <label class="text-xs font-bold uppercase tracking-wider text-slate-400">Topics to Mix</label>
+          <button id="drill-select-all-btn" type="button" class="text-xs font-semibold text-blue-400 hover:text-blue-300">Select All</button>
+        </div>
+        <div id="drill-topics-group" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <button type="button" data-topic="add" class="drill-topic-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border text-left flex items-center justify-between transition-all">
+            <span>Addition (+)</span><span class="check-mark">✓</span>
+          </button>
+          <button type="button" data-topic="sub" class="drill-topic-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border text-left flex items-center justify-between transition-all">
+            <span>Subtraction (−)</span><span class="check-mark">✓</span>
+          </button>
+          <button type="button" data-topic="mul" class="drill-topic-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border text-left flex items-center justify-between transition-all">
+            <span>Multiplication (×)</span><span class="check-mark">✓</span>
+          </button>
+          <button type="button" data-topic="div" class="drill-topic-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border text-left flex items-center justify-between transition-all">
+            <span>Division (÷)</span><span class="check-mark">✓</span>
+          </button>
+          <button type="button" data-topic="sq" class="drill-topic-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border text-left flex items-center justify-between transition-all">
+            <span>Squares (1–30)</span><span class="check-mark">✓</span>
+          </button>
+          <button type="button" data-topic="cb" class="drill-topic-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border text-left flex items-center justify-between transition-all">
+            <span>Cubes (1–15)</span><span class="check-mark">✓</span>
+          </button>
+          <button type="button" data-topic="pct" class="drill-topic-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border text-left flex items-center justify-between transition-all col-span-2 sm:col-span-3">
+            <span>% to Fraction Values (High-Frequency Exam Set)</span><span class="check-mark">✓</span>
+          </button>
+        </div>
+      </div>
+
+      <button id="start-drill-btn" type="button" class="w-full py-3.5 px-5 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-blue-500/20 transition-all">
+        Start Daily Sprint →
+      </button>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- MODE 2: ARITHMETIC PRACTICE SETUP                       -->
+    <!-- ======================================================= -->
+    <section id="view-arithmetic" class="view-section hidden bg-[#1e293b] rounded-2xl border border-slate-800 p-5 sm:p-7 shadow-xl animate-fadeIn">
+      <div class="mb-6">
+        <h2 class="text-2xl font-extrabold text-white tracking-tight">Arithmetic Practice</h2>
+        <p class="text-sm text-slate-400 mt-1">
+          Sharpen mental addition, subtraction, multiplication, and exact whole-number division.
+        </p>
+      </div>
+
+      <!-- Operations -->
+      <div class="mb-6">
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Operations (Pick 1 or More)</label>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <button type="button" data-op="add" class="arith-op-btn py-3 rounded-xl text-sm font-bold border transition-all">+ Addition</button>
+          <button type="button" data-op="sub" class="arith-op-btn py-3 rounded-xl text-sm font-bold border transition-all">− Subtraction</button>
+          <button type="button" data-op="mul" class="arith-op-btn py-3 rounded-xl text-sm font-bold border transition-all">× Multiply</button>
+          <button type="button" data-op="div" class="arith-op-btn py-3 rounded-xl text-sm font-bold border transition-all">÷ Division</button>
+        </div>
+      </div>
+
+      <!-- Difficulty -->
+      <div class="mb-6">
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Difficulty</label>
+        <div class="grid grid-cols-3 gap-2.5">
+          <button type="button" data-diff="easy" class="arith-diff-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border transition-all">
+            Easy<span class="block text-[11px] font-normal opacity-75">1–2 digits</span>
+          </button>
+          <button type="button" data-diff="medium" class="arith-diff-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border transition-all">
+            Medium<span class="block text-[11px] font-normal opacity-75">2–3 digits</span>
+          </button>
+          <button type="button" data-diff="hard" class="arith-diff-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border transition-all">
+            Hard<span class="block text-[11px] font-normal opacity-75">3-digit mental</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Question Count -->
+      <div class="mb-7">
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Number of Questions</label>
+        <div class="grid grid-cols-3 gap-2.5">
+          <button type="button" data-count="10" class="arith-count-btn py-2.5 rounded-xl text-sm font-bold border transition-all">10 Qs</button>
+          <button type="button" data-count="20" class="arith-count-btn py-2.5 rounded-xl text-sm font-bold border transition-all">20 Qs</button>
+          <button type="button" data-count="30" class="arith-count-btn py-2.5 rounded-xl text-sm font-bold border transition-all">30 Qs</button>
+        </div>
+      </div>
+
+      <button id="start-arith-btn" type="button" class="w-full py-3.5 px-5 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-blue-500/20 transition-all">
+        Start Arithmetic Quiz →
+      </button>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- MODE 3: TABLES (UPGRADED TABLEMASTER)                   -->
+    <!-- ======================================================= -->
+    <section id="view-tables" class="view-section hidden bg-[#1e293b] rounded-2xl border border-slate-800 p-5 sm:p-7 shadow-xl animate-fadeIn">
+      <div class="mb-5">
+        <h2 class="text-2xl font-extrabold text-white tracking-tight">Multiplication Tables</h2>
+        <p class="text-sm text-slate-400 mt-1">Study any table from 1 to 999 or test yourself with 10 unique randomized questions.</p>
+      </div>
+
+      <!-- Table Input -->
+      <div class="mb-5">
+        <label for="table-number-input" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Table Number (1 – 999)</label>
+        <div class="flex items-center gap-3 max-w-xs">
+          <button id="table-dec-btn" type="button" class="w-12 h-12 rounded-xl bg-[#0f172a] border border-slate-700 hover:border-blue-500 text-xl font-bold text-slate-200 transition-all">−</button>
+          <input
+            id="table-number-input"
+            type="number"
+            inputmode="numeric"
+            min="1"
+            max="999"
+            value="12"
+            class="flex-1 h-12 text-center text-2xl font-extrabold text-blue-400 bg-[#0f172a] border-2 border-slate-700 rounded-xl focus:outline-none focus:border-[#3b82f6]"
+          />
+          <button id="table-inc-btn" type="button" class="w-12 h-12 rounded-xl bg-[#0f172a] border border-slate-700 hover:border-blue-500 text-xl font-bold text-slate-200 transition-all">+</button>
+        </div>
+      </div>
+
+      <!-- Quick Pick 2-20 -->
+      <div class="mb-5">
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Quick Pick (2 – 20)</label>
+        <div id="table-quick-chips" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Multiplier Range -->
+      <div class="mb-6">
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Multiplier Range</label>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" data-trange="10" class="table-range-btn py-2.5 rounded-xl text-sm font-bold border transition-all">Standard (×1 – ×10)</button>
+          <button type="button" data-trange="20" class="table-range-btn py-2.5 rounded-xl text-sm font-bold border transition-all">Extended (×1 – ×20)</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button id="start-table-quiz-btn" type="button" class="py-3.5 px-5 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] text-white font-bold text-sm sm:text-base shadow-lg shadow-blue-500/20 transition-all">
+          Start 10-Question Quiz →
+        </button>
+        <button id="study-table-btn" type="button" class="py-3.5 px-5 rounded-xl bg-[#0f172a] hover:bg-slate-800 text-slate-200 font-semibold text-sm sm:text-base border border-slate-700 transition-all">
+          Learn / Study Table
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- MODE 4: SQUARES & CUBES                                 -->
+    <!-- ======================================================= -->
+    <section id="view-powers" class="view-section hidden bg-[#1e293b] rounded-2xl border border-slate-800 p-5 sm:p-7 shadow-xl animate-fadeIn">
+      <div class="mb-6">
+        <h2 class="text-2xl font-extrabold text-white tracking-tight">Squares & Cubes</h2>
+        <p class="text-sm text-slate-400 mt-1">Memorize essential squares (n²) and cubes (n³) for instant mental math recall.</p>
+      </div>
+
+      <!-- Mode Toggle -->
+      <div class="mb-5">
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Mode</label>
+        <div class="grid grid-cols-3 gap-2.5">
+          <button type="button" data-pmode="squares" class="power-mode-btn py-2.5 rounded-xl text-sm font-bold border transition-all">Squares (n²)</button>
+          <button type="button" data-pmode="cubes" class="power-mode-btn py-2.5 rounded-xl text-sm font-bold border transition-all">Cubes (n³)</button>
+          <button type="button" data-pmode="mixed" class="power-mode-btn py-2.5 rounded-xl text-sm font-bold border transition-all">Mixed</button>
+        </div>
+      </div>
+
+      <!-- Squares Range -->
+      <div id="sq-range-wrap" class="mb-5">
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Squares Range</label>
+        <div class="grid grid-cols-3 gap-2.5">
+          <button type="button" data-sqmax="15" class="sq-range-btn py-2.5 rounded-xl text-sm font-bold border transition-all">1 – 15</button>
+          <button type="button" data-sqmax="30" class="sq-range-btn py-2.5 rounded-xl text-sm font-bold border transition-all">1 – 30</button>
+          <button type="button" data-sqmax="50" class="sq-range-btn py-2.5 rounded-xl text-sm font-bold border transition-all">1 – 50</button>
+        </div>
+      </div>
+
+      <!-- Cubes Range -->
+      <div id="cb-range-wrap" class="mb-6">
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Cubes Range</label>
+        <div class="grid grid-cols-3 gap-2.5">
+          <button type="button" data-cbmax="10" class="cb-range-btn py-2.5 rounded-xl text-sm font-bold border transition-all">1 – 10</button>
+          <button type="button" data-cbmax="15" class="cb-range-btn py-2.5 rounded-xl text-sm font-bold border transition-all">1 – 15</button>
+          <button type="button" data-cbmax="20" class="cb-range-btn py-2.5 rounded-xl text-sm font-bold border transition-all">1 – 20</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button id="start-powers-quiz-btn" type="button" class="py-3.5 px-5 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] text-white font-bold text-sm sm:text-base shadow-lg shadow-blue-500/20 transition-all">
+          Start 10-Question Quiz →
+        </button>
+        <button id="study-powers-btn" type="button" class="py-3.5 px-5 rounded-xl bg-[#0f172a] hover:bg-slate-800 text-slate-200 font-semibold text-sm sm:text-base border border-slate-700 transition-all">
+          Learn / Study Chart
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- MODE 5: PERCENTAGE <-> FRACTION PRACTICE                -->
+    <!-- ======================================================= -->
+    <section id="view-percent" class="view-section hidden bg-[#1e293b] rounded-2xl border border-slate-800 p-5 sm:p-7 shadow-xl animate-fadeIn">
+      <div class="mb-6">
+        <h2 class="text-2xl font-extrabold text-white tracking-tight">Percentage ↔ Fraction</h2>
+        <p class="text-sm text-slate-400 mt-1">Master 37 high-frequency competitive exam & mental math conversion values.</p>
+      </div>
+
+      <!-- Direction -->
+      <div class="mb-5">
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Direction</label>
+        <div class="grid grid-cols-3 gap-2.5">
+          <button type="button" data-pdir="p2f" class="pct-dir-btn py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition-all">% → Fraction</button>
+          <button type="button" data-pdir="f2p" class="pct-dir-btn py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition-all">Fraction → %</button>
+          <button type="button" data-pdir="mixed" class="pct-dir-btn py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition-all">Mixed</button>
+        </div>
+      </div>
+
+      <!-- Input Style -->
+      <div class="mb-6">
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Input Style</label>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" data-pinput="mcq" class="pct-input-btn py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition-all">
+            4-Option MCQ<span class="block text-[11px] font-normal opacity-75">Fast active recall</span>
+          </button>
+          <button type="button" data-pinput="type" class="pct-input-btn py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition-all">
+            Type Answer<span class="block text-[11px] font-normal opacity-75">e.g. 1/6 or 16.67</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button id="start-percent-quiz-btn" type="button" class="py-3.5 px-5 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] text-white font-bold text-sm sm:text-base shadow-lg shadow-blue-500/20 transition-all">
+          Start 10-Question Quiz →
+        </button>
+        <button id="study-percent-btn" type="button" class="py-3.5 px-5 rounded-xl bg-[#0f172a] hover:bg-slate-800 text-slate-200 font-semibold text-sm sm:text-base border border-slate-700 transition-all">
+          Learn / Study Chart
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- SHARED VIEW: LEARN / STUDY CHART                        -->
+    <!-- ======================================================= -->
+    <section id="view-study" class="view-section hidden bg-[#1e293b] rounded-2xl border border-slate-800 p-5 sm:p-7 shadow-xl animate-fadeIn">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <button id="study-back-btn" type="button" class="text-xs font-semibold text-slate-400 hover:text-blue-400 mb-1 inline-flex items-center gap-1">
+            ← Back
+          </button>
+          <h2 id="study-title" class="text-xl sm:text-2xl font-extrabold text-white">Study Chart</h2>
+        </div>
+        <button id="study-hide-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0f172a] border border-slate-700 hover:border-blue-500 text-slate-200 transition-all">
+          Hide Answers (Self-Test)
+        </button>
+      </div>
+
+      <div id="study-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[420px] overflow-y-auto pr-1 mb-6"></div>
+
+      <button id="study-start-quiz-btn" type="button" class="w-full py-3.5 px-5 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] text-white font-bold text-base shadow-lg shadow-blue-500/20 transition-all">
+        Practice This Now →
+      </button>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- SHARED VIEW: ACTIVE QUIZ / SPRINT RUNNER                -->
+    <!-- ======================================================= -->
+    <section id="view-quiz" class="view-section hidden bg-[#1e293b] rounded-2xl border border-slate-800 p-5 sm:p-7 shadow-xl animate-fadeIn">
+      <!-- Top HUD -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <span id="hud-progress" class="text-xs sm:text-sm font-bold text-slate-200">Q 1 / 10</span>
+          <span id="hud-badge" class="hidden px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-500/20 text-amber-300"></span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-1 rounded-lg bg-[#22c55e]/15 text-[#22c55e] text-xs font-bold">
+            ✓ <span id="hud-score">0</span>
+          </span>
+          <span id="hud-streak-wrap" class="hidden px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 text-xs font-bold">
+            🔥 <span id="hud-streak">0</span>
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-[#0f172a] border border-slate-700 text-slate-200 text-xs font-mono font-bold">
+            ⏱ <span id="hud-timer">00:00</span>
+          </span>
+          <button id="quiz-pause-btn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-white">
+            Pause
+          </button>
+          <button id="quiz-finish-btn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-xs font-semibold">
+            Quit
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-2 bg-[#0f172a] rounded-full overflow-hidden mb-6">
+        <div id="quiz-progress-bar" class="h-full bg-[#3b82f6] rounded-full transition-all duration-300" style="width: 0%;"></div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="quiz-pause-overlay" class="hidden py-12 text-center bg-[#0f172a] rounded-2xl border border-slate-800 mb-4">
+        <p class="text-2xl font-extrabold text-white mb-2">Sprint Paused</p>
+        <p class="text-sm text-slate-400 mb-5">Take a breath and resume when ready.</p>
+        <button id="quiz-resume-btn" type="button" class="px-6 py-3 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] text-white font-bold text-sm">
+          Resume Sprint
+        </button>
+      </div>
+
+      <!-- Active Question Area -->
+      <div id="quiz-active-area">
+        <div id="quiz-card" class="text-center py-6 px-4 rounded-2xl bg-[#0f172a] border border-slate-800 mb-5 transition-colors">
+          <div id="quiz-topic-tag" class="text-[11px] font-bold uppercase tracking-wider text-blue-400 mb-2"></div>
+          <div id="quiz-question-text" class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight select-none">
+            12 × 6 = ?
+          </div>
+          <div id="quiz-feedback" class="mt-4 min-h-[24px] text-sm font-bold opacity-0 transition-opacity"></div>
+        </div>
+
+        <!-- Type Answer Form -->
+        <form id="quiz-type-form" class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto mb-3" autocomplete="off">
+          <input
+            id="quiz-answer-input"
+            type="text"
+            inputmode="decimal"
+            placeholder="Type answer..."
+            class="flex-1 h-14 px-4 text-center text-2xl font-bold text-white bg-[#0f172a] border-2 border-slate-700 rounded-xl focus:outline-none focus:border-[#3b82f6] transition-all"
+            aria-label="Your answer"
+          />
+          <button id="quiz-submit-btn" type="submit" class="h-14 px-7 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] active:scale-[0.98] text-white font-bold text-base shrink-0 transition-all">
+            Check
+          </button>
+        </form>
+
+        <!-- 4-Option MCQ Container -->
+        <div id="quiz-mcq-container" class="hidden grid grid-cols-2 gap-3 max-w-md mx-auto mb-4"></div>
+
+        <!-- Numpad Toggle -->
+        <div id="numpad-toggle-wrap" class="text-center">
+          <button id="numpad-toggle-btn" type="button" class="text-xs font-semibold text-slate-400 hover:text-blue-400 py-1.5 px-3 rounded-lg">
+            ⌨️ <span id="numpad-toggle-label">Show On-Screen Number Pad</span>
+          </button>
+        </div>
+
+        <!-- On-Screen Number Pad (with / and .) -->
+        <div id="onscreen-numpad" class="hidden mt-3 max-w-xs mx-auto grid grid-cols-4 gap-2 select-none">
+          <button type="button" data-key="7" class="np-key h-12 rounded-xl bg-[#0f172a] border border-slate-700 hover:border-blue-500 font-bold text-lg text-white active:scale-95">7</button>
+          <button type="button" data-key="8" class="np-key h-12 rounded-xl bg-[#0f172a] border border-slate-700 hover:border-blue-500 font-bold text-lg text-white active:scale-95">8</button>
+          <button type="button" data-key="9" class="np-key h-12 rounded-xl bg-[#0f172a] border border-slate-700 hover:border-blue-500 font-bold text-lg text-white active:scale-95">9</button>
+          <button type="button" data-key="DEL" class="np-key h-12 rounded-xl bg-slate-800 border border-slate-700 font-bold text-base text-slate-200 active:scale-95">⌫</button>
+
+          <button type="button" data-key="4" class="np-key h-12 rounded-xl bg-[#0f172a] border border-slate-700 hover:border-blue-500 font-bold text-lg text-white active:scale-95">4</button>
+          <button type="button" data-key="5" class="np-key h-12 rounded-xl bg-[#0f172a] border border-slate-700 hover:border-blue-500 font-bold text-lg text-white active:scale-95">5</button>
+          <button type="button" data-key="6" class="np-key h-12 rounded-xl bg-[#0f172a] border border-slate-700 hover:border-blue-500 font-bold text-lg text-white active:scale-95">6</button>
+          <button type="button" data-key="/" class="np-key h-12 rounded-xl bg-slate-800 border border-slate-700 font-bold text-lg text-blue-400 active:scale-95">/</button>
+
+          <button type="button" data-key="1" class="np-key h-12 rounded-xl bg-[#0f172a] border border-slate-700 hover:border-blue-500 font-bold text-lg text-white active:scale-95">1</button>
+          <button type="button" data-key="2" class="np-key h-12 rounded-xl bg-[#0f172a] border border-slate-700 hover:border-blue-500 font-bold text-lg text-white active:scale-95">2</button>
+          <button type="button" data-key="3" class="np-key h-12 rounded-xl bg-[#0f172a] border border-slate-700 hover:border-blue-500 font-bold text-lg text-white active:scale-95">3</button>
+          <button type="button" data-key="." class="np-key h-12 rounded-xl bg-slate-800 border border-slate-700 font-bold text-lg text-blue-400 active:scale-95">.</button>
+
+          <button type="button" data-key="C" class="np-key h-12 rounded-xl bg-rose-500/15 border border-rose-500/30 font-bold text-sm text-rose-300 active:scale-95">Clear</button>
+          <button type="button" data-key="0" class="np-key h-12 rounded-xl bg-[#0f172a] border border-slate-700 hover:border-blue-500 font-bold text-lg text-white active:scale-95">0</button>
+          <button type="button" data-key="-" class="np-key h-12 rounded-xl bg-slate-800 border border-slate-700 font-bold text-lg text-slate-300 active:scale-95">−</button>
+          <button type="button" data-key="ENTER" class="np-key h-12 rounded-xl bg-[#3b82f6] font-bold text-sm text-white active:scale-95">OK</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- SHARED VIEW: RESULTS & REVIEW SCREEN                    -->
+    <!-- ======================================================= -->
+    <section id="view-results" class="view-section hidden bg-[#1e293b] rounded-2xl border border-slate-800 p-5 sm:p-7 shadow-xl animate-fadeIn">
+      <div class="text-center mb-6">
+        <div id="res-emoji" class="text-4xl mb-2">🏆</div>
+        <h2 id="res-headline" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Session Complete!</h2>
+        <p id="res-subtext" class="text-sm text-slate-400 mt-1"></p>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+        <div class="p-3.5 rounded-xl bg-[#0f172a] border border-slate-800 text-center">
+          <span class="block text-[11px] font-bold uppercase text-slate-400">Score</span>
+          <span id="stat-score" class="block text-xl sm:text-2xl font-extrabold text-blue-400 mt-0.5">0/0</span>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[#0f172a] border border-slate-800 text-center">
+          <span class="block text-[11px] font-bold uppercase text-slate-400">Accuracy</span>
+          <span id="stat-accuracy" class="block text-xl sm:text-2xl font-extrabold text-[#22c55e] mt-0.5">0%</span>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[#0f172a] border border-slate-800 text-center">
+          <span class="block text-[11px] font-bold uppercase text-slate-400">Total Time</span>
+          <span id="stat-time" class="block text-xl sm:text-2xl font-extrabold text-white mt-0.5">00:00</span>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[#0f172a] border border-slate-800 text-center">
+          <span id="stat-fourth-label" class="block text-[11px] font-bold uppercase text-slate-400">Avg / Q</span>
+          <span id="stat-fourth-val" class="block text-xl sm:text-2xl font-extrabold text-white mt-0.5">0.0s</span>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-col sm:flex-row gap-2.5 mb-6">
+        <button id="res-again-btn" type="button" class="flex-1 py-3 px-4 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] text-white font-bold text-sm transition-all">
+          Practice Again
+        </button>
+        <button id="res-retry-mistakes-btn" type="button" class="hidden flex-1 py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-sm transition-all">
+          Retry Mistakes Only
+        </button>
+        <button id="res-menu-btn" type="button" class="py-3 px-4 rounded-xl bg-[#0f172a] hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold text-sm transition-all">
+          Back to Menu
+        </button>
+      </div>
+
+      <!-- Question Breakdown -->
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Question-by-Question Breakdown</h3>
+        <div id="res-review-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION LOGIC                                         -->
+  <!-- ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      // -------------------------------------------------------
+      // 1. HIGH-FREQUENCY % <-> FRACTION DATASET (37 ITEMS)
+      // -------------------------------------------------------
+      const PCT_FRAC_DATA = [
+        { frac: '1/2',  pct: 50,    pctLabel: '50%' },
+        { frac: '1/3',  pct: 33.33, pctLabel: '33.33% (33⅓%)' },
+        { frac: '2/3',  pct: 66.67, pctLabel: '66.67% (66⅔%)' },
+        { frac: '1/4',  pct: 25,    pctLabel: '25%' },
+        { frac: '3/4',  pct: 75,    pctLabel: '75%' },
+        { frac: '1/5',  pct: 20,    pctLabel: '20%' },
+        { frac: '2/5',  pct: 40,    pctLabel: '40%' },
+        { frac: '3/5',  pct: 60,    pctLabel: '60%' },
+        { frac: '4/5',  pct: 80,    pctLabel: '80%' },
+        { frac: '1/6',  pct: 16.67, pctLabel: '16.67% (16⅔%)' },
+        { frac: '5/6',  pct: 83.33, pctLabel: '83.33% (83⅓%)' },
+        { frac: '1/7',  pct: 14.28, pctLabel: '14.28% (14²⁄₇%)' },
+        { frac: '2/7',  pct: 28.57, pctLabel: '28.57% (28⁴⁄₇%)' },
+        { frac: '3/7',  pct: 42.86, pctLabel: '42.86% (42⁶⁄₇%)' },
+        { frac: '1/8',  pct: 12.5,  pctLabel: '12.5%' },
+        { frac: '3/8',  pct: 37.5,  pctLabel: '37.5%' },
+        { frac: '5/8',  pct: 62.5,  pctLabel: '62.5%' },
+        { frac: '7/8',  pct: 87.5,  pctLabel: '87.5%' },
+        { frac: '1/9',  pct: 11.11, pctLabel: '11.11% (11¹⁄₉%)' },
+        { frac: '2/9',  pct: 22.22, pctLabel: '22.22%' },
+        { frac: '4/9',  pct: 44.44, pctLabel: '44.44%' },
+        { frac: '5/9',  pct: 55.56, pctLabel: '55.56%' },
+        { frac: '1/10', pct: 10,    pctLabel: '10%' },
+        { frac: '1/11', pct: 9.09,  pctLabel: '9.09% (9¹⁄₁₁%)' },
+        { frac: '2/11', pct: 18.18, pctLabel: '18.18%' },
+        { frac: '3/11', pct: 27.27, pctLabel: '27.27%' },
+        { frac: '1/12', pct: 8.33,  pctLabel: '8.33% (8⅓%)' },
+        { frac: '5/12', pct: 41.67, pctLabel: '41.67%' },
+        { frac: '7/12', pct: 58.33, pctLabel: '58.33%' },
+        { frac: '1/13', pct: 7.69,  pctLabel: '7.69%' },
+        { frac: '1/14', pct: 7.14,  pctLabel: '7.14%' },
+        { frac: '1/15', pct: 6.67,  pctLabel: '6.67% (6⅔%)' },
+        { frac: '1/16', pct: 6.25,  pctLabel: '6.25%' },
+        { frac: '1/17', pct: 5.88,  pctLabel: '5.88%' },
+        { frac: '1/18', pct: 5.55,  pctLabel: '5.55%' },
+        { frac: '1/19', pct: 5.26,  pctLabel: '5.26%' },
+        { frac: '1/20', pct: 5,     pctLabel: '5%' },
+      ];
+
+      // -------------------------------------------------------
+      // 2. APPLICATION STATE
+      // -------------------------------------------------------
+      const state = {
+        activeTab: 'drill', // 'drill' | 'arithmetic' | 'tables' | 'powers' | 'percent'
+        soundOn: true,
+        numpadVisible: false,
+
+        // Mode 1: Drill
+        drillMins: 10,
+        drillTopics: new Set(['add', 'sub', 'mul', 'div', 'sq', 'cb', 'pct']),
+
+        // Mode 2: Arithmetic
+        arithOps: new Set(['add', 'sub', 'mul', 'div']),
+        arithDiff: 'medium', // 'easy' | 'medium' | 'hard'
+        arithCount: 10,
+
+        // Mode 3: Tables
+        tableNum: 12,
+        tableRange: 10,
+
+        // Mode 4: Squares & Cubes
+        powerMode: 'squares', // 'squares' | 'cubes' | 'mixed'
+        sqMax: 30,
+        cbMax: 15,
+
+        // Mode 5: % <-> Fractions
+        pctDir: 'p2f',     // 'p2f' | 'f2p' | 'mixed'
+        pctInput: 'mcq',   // 'mcq' | 'type'
+
+        // Study Screen
+        studyHide: false,
+        studyItems: [],
+        studyStartQuizFn: null,
+
+        // Active Quiz / Sprint Session
+        session: {
+          active: false,
+          modeName: '',
+          isTimedDrill: false,
+          isRetryMistakes: false,
+          questions: [],      // For fixed quizzes
+          history: [],        // Answered records: { prompt, displayAnswer, userAnswer, isCorrect, rawQ }
+          currentQ: null,
+          currentIndex: 0,
+          score: 0,
+          streak: 0,
+          isLocked: false,
+          isPaused: false,
+          totalDurationMs: 0,
+          remainingMs: 0,
+          elapsedMs: 0,
+          lastTickMs: 0,
+          timerId: null,
+          advanceId: null,
+          restartFn: null,
+        }
+      };
+
+      // -------------------------------------------------------
+      // 3. WEB AUDIO TONES
+      // -------------------------------------------------------
+      let audioCtx = null;
+      function playTone(type) {
+        if (!state.soundOn) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          if (type === 'correct') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.1);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+            osc.start(now);
+            osc.stop(now + 0.2);
+          } else if (type === 'wrong') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.exponentialRampToValueAtTime(150, now + 0.16);
+            gain.gain.setValueAtTime(0.13, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            osc.start(now);
+            osc.stop(now + 0.22);
+          } else if (type === 'finish') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(659.25, now + 0.1);
+            osc.frequency.setValueAtTime(783.99, now + 0.2);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+            osc.start(now);
+            osc.stop(now + 0.42);
+          }
+        } catch (e) {}
+      }
+
+      // -------------------------------------------------------
+      // 4. HELPERS
+      // -------------------------------------------------------
+      const $ = (id) => document.getElementById(id);
+      const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+      function shuffle(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function formatMMSS(ms) {
+        const sec = Math.max(0, Math.ceil(ms / 1000));
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $('toast-banner');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+      }
+
+      function stopSessionTimers() {
+        if (state.session.timerId) {
+          clearInterval(state.session.timerId);
+          state.session.timerId = null;
+        }
+        if (state.session.advanceId) {
+          clearTimeout(state.session.advanceId);
+          state.session.advanceId = null;
+        }
+      }
+
+      function showView(viewId) {
+        if (viewId !== 'view-quiz') {
+          stopSessionTimers();
+          state.session.active = false;
+        }
+        document.querySelectorAll('.view-section').forEach((sec) => {
+          sec.classList.toggle('hidden', sec.id !== viewId);
+        });
+      }
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll('.nav-tab').forEach((btn) => {
+          const isAct = btn.dataset.nav === tabName;
+          btn.className = isAct
+            ? 'nav-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-center bg-[#3b82f6] text-white shadow-md shadow-blue-500/20'
+            : 'nav-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-center bg-[#1e293b] text-slate-400 hover:text-slate-200 hover:bg-slate-800';
+        });
+        showView(`view-${tabName}`);
+      }
+
+      // -------------------------------------------------------
+      // 5. QUESTION GENERATORS
+      // -------------------------------------------------------
+      function genArithmeticQuestion(op, diff) {
+        let a, b, ans, sym;
+        if (op === 'add') {
+          sym = '+';
+          if (diff === 'easy') { a = randInt(5, 45); b = randInt(4, 45); }
+          else if (diff === 'medium') { a = randInt(25, 250); b = randInt(15, 250); }
+          else { a = randInt(120, 899); b = randInt(110, 899); }
+          ans = a + b;
+        } else if (op === 'sub') {
+          sym = '−';
+          if (diff === 'easy') { a = randInt(15, 65); b = randInt(4, a); }
+          else if (diff === 'medium') { a = randInt(60, 350); b = randInt(15, a); }
+          else { a = randInt(200, 999); b = randInt(100, 950); } // Hard can occasionally be negative or large
+          ans = a - b;
+        } else if (op === 'mul') {
+          sym = '×';
+          if (diff === 'easy') { a = randInt(2, 12); b = randInt(2, 12); }
+          else if (diff === 'medium') { a = randInt(11, 25); b = randInt(3, 15); }
+          else { a = randInt(12, 99); b = randInt(6, 25); }
+          ans = a * b;
+        } else {
+          // Exact whole-number division
+          sym = '÷';
+          let divisor, quotient;
+          if (diff === 'easy') { divisor = randInt(2, 10); quotient = randInt(2, 12); }
+          else if (diff === 'medium') { divisor = randInt(3, 15); quotient = randInt(5, 25); }
+          else { divisor = randInt(6, 25); quotient = randInt(11, 45); }
+          a = divisor * quotient;
+          b = divisor;
+          ans = quotient;
+        }
+        return {
+          tag: 'Arithmetic',
+          prompt: `${a} ${sym} ${b} = ?`,
+          inputType: 'type',
+          answerType: 'number',
+          correctVal: ans,
+          displayAnswer: String(ans),
+        };
+      }
+
+      function genPowerQuestion(type, maxVal, specificN = null) {
+        const n = specificN !== null ? specificN : randInt(2, maxVal);
+        if (type === 'squares') {
+          return {
+            tag: 'Squares',
+            prompt: `${n}² = ?`,
+            inputType: 'type',
+            answerType: 'number',
+            correctVal: n * n,
+            displayAnswer: String(n * n),
+          };
+        }
+        return {
+          tag: 'Cubes',
+          prompt: `${n}³ = ?`,
+          inputType: 'type',
+          answerType: 'number',
+          correctVal: n * n * n,
+          displayAnswer: String(n * n * n),
+        };
+      }
+
+      function genPercentQuestion(item, dir, inputStyle) {
+        const actualDir = dir === 'mixed' ? (Math.random() < 0.5 ? 'p2f' : 'f2p') : dir;
+        const isP2F = actualDir === 'p2f';
+
+        const q = {
+          tag: isP2F ? '% → Fraction' : 'Fraction → %',
+          prompt: isP2F ? `${item.pctLabel} = ?` : `${item.frac} = ? %`,
+          inputType: inputStyle,
+          answerType: isP2F ? 'fraction' : 'percent',
+          correctVal: isP2F ? item.frac : item.pct,
+          displayAnswer: isP2F ? item.frac : `${item.pct}%`,
+          options: null,
+        };
+
+        if (inputStyle === 'mcq') {
+          const distractors = shuffle(PCT_FRAC_DATA.filter((d) => d.frac !== item.frac)).slice(0, 3);
+          const rawOpts = shuffle([item, ...distractors]);
+          q.options = rawOpts.map((opt) => ({
+            label: isP2F ? opt.frac : opt.pctLabel,
+            value: isP2F ? opt.frac : opt.pct,
+            isCorrect: opt.frac === item.frac,
+          }));
+        }
+        return q;
+      }
+
+      function genNextDrillQuestion() {
+        const topics = Array.from(state.drillTopics);
+        const pick = topics[randInt(0, topics.length - 1)];
+        if (pick === 'add' || pick === 'sub' || pick === 'mul' || pick === 'div') {
+          return genArithmeticQuestion(pick, 'medium');
+        }
+        if (pick === 'sq') return genPowerQuestion('squares', 30);
+        if (pick === 'cb') return genPowerQuestion('cubes', 15);
+        // % to fraction (type answer for rapid sprint)
+        const item = PCT_FRAC_DATA[randInt(0, PCT_FRAC_DATA.length - 1)];
+        return genPercentQuestion(item, 'p2f', 'type');
+      }
+
+      // -------------------------------------------------------
+      // 6. ANSWER CHECKING
+      // -------------------------------------------------------
+      function checkTypedAnswer(q, rawInput) {
+        const clean = rawInput.trim().replace(/%/g, '').replace(/\s+/g, '');
+        if (!clean) return { valid: false };
+
+        if (q.answerType === 'number') {
+          const num = Number(clean);
+          if (Number.isNaN(num)) return { valid: true, isCorrect: false, userDisplay: clean };
+          return { valid: true, isCorrect: num === q.correctVal, userDisplay: String(num) };
+        }
+
+        if (q.answerType === 'fraction') {
+          // Compare exact string or equivalent numeric value
+          if (clean === q.correctVal) return { valid: true, isCorrect: true, userDisplay: clean };
+          if (clean.includes('/')) {
+            const parts = clean.split('/');
+            if (parts.length === 2 && Number(parts[1]) !== 0) {
+              const userRatio = Number(parts[0]) / Number(parts[1]);
+              const [cn, cd] = q.correctVal.split('/').map(Number);
+              if (Math.abs(userRatio - cn / cd) < 0.0005) {
+                return { valid: true, isCorrect: true, userDisplay: clean };
+              }
+            }
+          }
+          return { valid: true, isCorrect: false, userDisplay: clean };
+        }
+
+        if (q.answerType === 'percent') {
+          const num = Number(clean);
+          if (Number.isNaN(num)) return { valid: true, isCorrect: false, userDisplay: clean };
+          // Allow small rounding tolerance (e.g., 16.66 vs 16.67, 14.28 vs 14.29)
+          const isOk = Math.abs(num - q.correctVal) <= 0.15;
+          return { valid: true, isCorrect: isOk, userDisplay: `${num}%` };
+        }
+
+        return { valid: true, isCorrect: false, userDisplay: clean };
+      }
+
+      // -------------------------------------------------------
+      // 7. UNIFIED STUDY CHART ENGINE
+      // -------------------------------------------------------
+      function openStudyChart(title, items, startQuizFn) {
+        state.studyHide = false;
+        state.studyItems = items;
+        state.studyStartQuizFn = startQuizFn;
+        $('study-title').textContent = title;
+        $('study-hide-btn').textContent = 'Hide Answers (Self-Test)';
+        renderStudyGrid();
+        showView('view-study');
+      }
+
+      function renderStudyGrid() {
+        const grid = $('study-grid');
+        grid.innerHTML = '';
+        state.studyItems.forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'flex items-center justify-between px-4 py-3 rounded-xl bg-[#0f172a] border border-slate-800 hover:border-blue-500/60 transition-all text-left';
+
+          const left = document.createElement('span');
+          left.className = 'text-sm sm:text-base font-semibold text-slate-200';
+          left.textContent = item.left;
+
+          const right = document.createElement('span');
+          right.className = state.studyHide
+            ? 'px-3 py-1 rounded-lg bg-blue-500/15 text-blue-400 text-xs font-bold'
+            : 'text-sm sm:text-base font-extrabold text-blue-400';
+          right.textContent = state.studyHide ? 'Tap to Reveal' : item.right;
+
+          btn.addEventListener('click', () => {
+            if (state.studyHide && right.textContent === 'Tap to Reveal') {
+              right.textContent = item.right;
+              right.className = 'text-sm sm:text-base font-extrabold text-[#22c55e]';
+            }
+          });
+
+          btn.appendChild(left);
+          btn.appendChild(right);
+          grid.appendChild(btn);
+        });
+      }
+
+      // -------------------------------------------------------
+      // 8. UNIFIED QUIZ & SPRINT ENGINE
+      // -------------------------------------------------------
+      function startSession(config) {
+        stopSessionTimers();
+        const s = state.session;
+        s.active = true;
+        s.modeName = config.modeName;
+        s.isTimedDrill = !!config.isTimedDrill;
+        s.isRetryMistakes = !!config.isRetryMistakes;
+        s.questions = config.questions || [];
+        s.history = [];
+        s.currentIndex = 0;
+        s.score = 0;
+        s.streak = 0;
+        s.isLocked = false;
+        s.isPaused = false;
+        s.elapsedMs = 0;
+        s.totalDurationMs = config.durationMs || 0;
+        s.remainingMs = config.durationMs || 0;
+        s.lastTickMs = Date.now();
+        s.restartFn = config.restartFn;
+
+        // HUD Setup
+        $('hud-score').textContent = '0';
+        $('hud-streak').textContent = '0';
+        $('hud-streak-wrap').classList.toggle('hidden', !s.isTimedDrill);
+        $('quiz-pause-btn').classList.toggle('hidden', !s.isTimedDrill);
+        $('quiz-finish-btn').textContent = s.isTimedDrill ? 'Finish Early' : 'Quit';
+        $('quiz-pause-overlay').classList.add('hidden');
+        $('quiz-active-area').classList.remove('hidden');
+
+        if (s.isRetryMistakes) {
+          $('hud-badge').textContent = 'Retry Mistakes';
+          $('hud-badge').classList.remove('hidden');
+        } else if (s.isTimedDrill) {
+          $('hud-badge').textContent = 'Sprint';
+          $('hud-badge').classList.remove('hidden');
+        } else {
+          $('hud-badge').classList.add('hidden');
+        }
+
+        showView('view-quiz');
+        loadCurrentQuestion();
+
+        // Start Timer
+        s.timerId = setInterval(() => {
+          if (s.isPaused || !s.active) return;
+          const now = Date.now();
+          const delta = now - s.lastTickMs;
+          s.lastTickMs = now;
+          s.elapsedMs += delta;
+
+          if (s.isTimedDrill) {
+            s.remainingMs = Math.max(0, s.remainingMs - delta);
+            $('hud-timer').textContent = formatMMSS(s.remainingMs);
+            const pct = ((s.totalDurationMs - s.remainingMs) / s.totalDurationMs) * 100;
+            $('quiz-progress-bar').style.width = `${Math.min(100, pct)}%`;
+            if (s.remainingMs <= 0) {
+              finishSession();
+            }
+          } else {
+            $('hud-timer').textContent = formatMMSS(s.elapsedMs);
+          }
+        }, 200);
+      }
+
+      function loadCurrentQuestion() {
+        const s = state.session;
+        s.isLocked = false;
+        const q = s.isTimedDrill ? genNextDrillQuestion() : s.questions[s.currentIndex];
+        s.currentQ = q;
+
+        // HUD Progress
+        if (s.isTimedDrill) {
+          $('hud-progress').textContent = `Answered: ${s.history.length}`;
+        } else {
+          $('hud-progress').textContent = `Q ${s.currentIndex + 1} / ${s.questions.length}`;
+          $('quiz-progress-bar').style.width = `${((s.currentIndex + 1) / s.questions.length) * 100}%`;
+        }
+
+        // Card UI
+        $('quiz-topic-tag').textContent = q.tag;
+        $('quiz-question-text').textContent = q.prompt;
+        $('quiz-card').className = 'text-center py-6 px-4 rounded-2xl bg-[#0f172a] border border-slate-800 mb-5 transition-colors';
+        $('quiz-feedback').className = 'mt-4 min-h-[24px] text-sm font-bold opacity-0 transition-opacity';
+        $('quiz-feedback').textContent = '';
+
+        // Input Mode: MCQ vs Type
+        if (q.inputType === 'mcq') {
+          $('quiz-type-form').classList.add('hidden');
+          $('numpad-toggle-wrap').classList.add('hidden');
+          $('onscreen-numpad').classList.add('hidden');
+          const mcq = $('quiz-mcq-container');
+          mcq.classList.remove('hidden');
+          mcq.innerHTML = '';
+
+          q.options.forEach((opt) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'py-4 px-3 rounded-xl bg-[#0f172a] border-2 border-slate-700 hover:border-[#3b82f6] text-white font-bold text-base sm:text-lg transition-all active:scale-95';
+            btn.textContent = opt.label;
+            btn.addEventListener('click', () => handleMCQSelect(opt, btn));
+            mcq.appendChild(btn);
+          });
+        } else {
+          $('quiz-mcq-container').classList.add('hidden');
+          $('quiz-type-form').classList.remove('hidden');
+          $('numpad-toggle-wrap').classList.remove('hidden');
+          $('onscreen-numpad').classList.toggle('hidden', !state.numpadVisible);
+
+          const inp = $('quiz-answer-input');
+          inp.value = '';
+          inp.disabled = false;
+          inp.placeholder = q.answerType === 'fraction' ? 'e.g. 1/6' : (q.answerType === 'percent' ? 'e.g. 16.67' : 'Your answer...');
+          $('quiz-submit-btn').disabled = false;
+          setTimeout(() => inp.focus(), 20);
+        }
+      }
+
+      function handleMCQSelect(opt, clickedBtn) {
+        const s = state.session;
+        if (s.isLocked || s.isPaused) return;
+        s.isLocked = true;
+
+        const isCorrect = opt.isCorrect;
+        recordAndFeedback(isCorrect, opt.label);
+
+        if (isCorrect) {
+          clickedBtn.className = 'py-4 px-3 rounded-xl bg-[#22c55e]/20 border-2 border-[#22c55e] text-[#22c55e] font-bold text-base sm:text-lg';
+        } else {
+          clickedBtn.className = 'py-4 px-3 rounded-xl bg-[#ef4444]/20 border-2 border-[#ef4444] text-[#ef4444] font-bold text-base sm:text-lg';
+        }
+      }
+
+      function handleTypeSubmit(e) {
+        if (e) e.preventDefault();
+        const s = state.session;
+        if (!s.active || s.isPaused) return;
+
+        // If locked (showing feedback), pressing Enter skips wait
+        if (s.isLocked) {
+          if (s.advanceId) {
+            clearTimeout(s.advanceId);
+            s.advanceId = null;
+            advanceQuestion();
+          }
+          return;
+        }
+
+        const inp = $('quiz-answer-input');
+        const check = checkTypedAnswer(s.currentQ, inp.value);
+        if (!check.valid) {
+          inp.classList.add('border-amber-500', 'animate-shake');
+          setTimeout(() => inp.classList.remove('border-amber-500', 'animate-shake'), 340);
+          inp.focus();
+          return;
+        }
+
+        s.isLocked = true;
+        inp.disabled = true;
+        $('quiz-submit-btn').disabled = true;
+        recordAndFeedback(check.isCorrect, check.userDisplay);
+      }
+
+      function recordAndFeedback(isCorrect, userDisplay) {
+        const s = state.session;
+        const q = s.currentQ;
+
+        s.history.push({
+          prompt: q.prompt,
+          displayAnswer: q.displayAnswer,
+          userAnswer: userDisplay,
+          isCorrect,
+          rawQ: q,
+        });
+
+        if (isCorrect) {
+          s.score += 1;
+          s.streak += 1;
+          $('hud-score').textContent = String(s.score);
+          $('hud-streak').textContent = String(s.streak);
+          $('quiz-card').className = 'text-center py-6 px-4 rounded-2xl bg-[#22c55e]/10 border border-[#22c55e]/50 mb-5 transition-colors animate-pop';
+          $('quiz-feedback').className = 'mt-4 min-h-[24px] text-sm font-bold text-[#22c55e] opacity-100 transition-opacity';
+          $('quiz-feedback').textContent = '✓ Correct!';
+          playTone('correct');
+          s.advanceId = setTimeout(advanceQuestion, s.isTimedDrill ? 420 : 600);
+        } else {
+          s.streak = 0;
+          $('hud-streak').textContent = '0';
+          $('quiz-card').className = 'text-center py-6 px-4 rounded-2xl bg-[#ef4444]/10 border border-[#ef4444]/50 mb-5 transition-colors animate-shake';
+          $('quiz-feedback').className = 'mt-4 min-h-[24px] text-sm font-bold text-[#ef4444] opacity-100 transition-opacity';
+          $('quiz-feedback').textContent = `✕ Answer: ${q.displayAnswer}`;
+          playTone('wrong');
+          s.advanceId = setTimeout(advanceQuestion, 1300);
+        }
+      }
+
+      function advanceQuestion() {
+        const s = state.session;
+        s.advanceId = null;
+        if (!s.active) return;
+
+        if (s.isTimedDrill) {
+          if (s.remainingMs > 0) loadCurrentQuestion();
+          else finishSession();
+        } else {
+          s.currentIndex += 1;
+          if (s.currentIndex < s.questions.length) loadCurrentQuestion();
+          else finishSession();
+        }
+      }
+
+      function finishSession() {
+        const s = state.session;
+        stopSessionTimers();
+        s.active = false;
+        playTone('finish');
+
+        const total = s.history.length;
+        const score = s.score;
+        const acc = total > 0 ? Math.round((score / total) * 100) : 0;
+        const elapsedSec = Math.max(1, s.elapsedMs / 1000);
+
+        $('res-emoji').textContent = acc === 100 && total > 0 ? '🏆' : acc >= 80 ? '🔥' : acc >= 50 ? '👍' : '💪';
+        $('res-headline').textContent = total === 0 ? 'Session Ended' : acc === 100 ? 'Flawless Recall!' : acc >= 80 ? 'Great Speed & Accuracy!' : 'Good Practice!';
+        $('res-subtext').textContent = s.modeName;
+
+        $('stat-score').textContent = `${score}/${total}`;
+        $('stat-accuracy').textContent = `${acc}%`;
+        $('stat-time').textContent = formatMMSS(s.elapsedMs);
+
+        if (s.isTimedDrill) {
+          const qpm = total > 0 ? ((total / elapsedSec) * 60).toFixed(1) : '0.0';
+          $('stat-fourth-label').textContent = 'Speed (Q/min)';
+          $('stat-fourth-val').textContent = qpm;
+        } else {
+          const avg = total > 0 ? (elapsedSec / total).toFixed(1) : '0.0';
+          $('stat-fourth-label').textContent = 'Avg / Q';
+          $('stat-fourth-val').textContent = `${avg}s`;
+        }
+
+        // Mistakes retry button
+        const mistakes = s.history.filter((h) => !h.isCorrect);
+        const retryBtn = $('res-retry-mistakes-btn');
+        if (mistakes.length > 0) {
+          retryBtn.classList.remove('hidden');
+          retryBtn.textContent = `Retry Mistakes Only (${mistakes.length})`;
+        } else {
+          retryBtn.classList.add('hidden');
+        }
+
+        // Breakdown List
+        const list = $('res-review-list');
+        list.innerHTML = '';
+        if (total === 0) {
+          list.innerHTML = '<p class="text-sm text-slate-400 text-center py-4">No questions answered in this session.</p>';
+        } else {
+          s.history.forEach((h, i) => {
+            const row = document.createElement('div');
+            row.className = h.isCorrect
+              ? 'flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#0f172a] border-l-4 border-[#22c55e] text-sm'
+              : 'flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#0f172a] border-l-4 border-[#ef4444] text-sm';
+
+            row.innerHTML = `
+              <div class="flex items-center gap-2.5">
+                <span class="text-xs font-bold text-slate-500 w-5">#${i + 1}</span>
+                <span class="font-bold text-slate-100">${h.prompt.replace('?', h.displayAnswer)}</span>
+              </div>
+              <div class="text-right font-semibold text-xs sm:text-sm">
+                ${h.isCorrect
+                  ? `<span class="text-[#22c55e]">✓ ${h.userAnswer}</span>`
+                  : `<span class="text-[#ef4444] line-through mr-1.5">${h.userAnswer}</span><span class="text-slate-200">(${h.displayAnswer})</span>`
+                }
+              </div>
+            `;
+            list.appendChild(row);
+          });
+        }
+
+        showView('view-results');
+      }
+
+      // -------------------------------------------------------
+      // 9. UI SYNC & MODE LAUNCHERS
+      // -------------------------------------------------------
+      const ACTIVE_BTN = 'bg-[#3b82f6] text-white border-[#3b82f6] shadow-sm shadow-blue-500/20';
+      const IDLE_BTN = 'bg-[#0f172a] text-slate-300 border-slate-700 hover:border-slate-500';
+
+      function syncDrillUI() {
+        document.querySelectorAll('.drill-dur-btn').forEach((b) => {
+          const on = Number(b.dataset.mins) === state.drillMins;
+          b.className = `drill-dur-btn py-2.5 rounded-xl text-sm font-bold border transition-all ${on ? ACTIVE_BTN : IDLE_BTN}`;
+        });
+        document.querySelectorAll('.drill-topic-btn').forEach((b) => {
+          const on = state.drillTopics.has(b.dataset.topic);
+          b.className = `drill-topic-btn px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border text-left flex items-center justify-between transition-all ${b.dataset.topic === 'pct' ? 'col-span-2 sm:col-span-3' : ''} ${on ? 'bg-blue-500/15 text-blue-300 border-blue-500/60' : 'bg-[#0f172a] text-slate-400 border-slate-800'}`;
+          b.querySelector('.check-mark').style.opacity = on ? '1' : '0.2';
+        });
+      }
+
+      function syncArithUI() {
+        document.querySelectorAll('.arith-op-btn').forEach((b) => {
+          const on = state.arithOps.has(b.dataset.op);
+          b.className = `arith-op-btn py-3 rounded-xl text-sm font-bold border transition-all ${on ? ACTIVE_BTN : IDLE_BTN}`;
+        });
+        document.querySelectorAll('.arith-diff-btn').forEach((b) => {
+          const on = b.dataset.diff === state.arithDiff;
+          b.className = `arith-diff-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border transition-all ${on ? ACTIVE_BTN : IDLE_BTN}`;
+        });
+        document.querySelectorAll('.arith-count-btn').forEach((b) => {
+          const on = Number(b.dataset.count) === state.arithCount;
+          b.className = `arith-count-btn py-2.5 rounded-xl text-sm font-bold border transition-all ${on ? ACTIVE_BTN : IDLE_BTN}`;
+        });
+      }
+
+      function syncTablesUI() {
+        $('table-number-input').value = String(state.tableNum);
+        document.querySelectorAll('.t-chip').forEach((b) => {
+          const on = Number(b.dataset.val) === state.tableNum;
+          b.className = `t-chip min-w-[38px] h-9 px-2 rounded-lg text-xs font-bold border transition-all ${on ? ACTIVE_BTN : IDLE_BTN}`;
+        });
+        document.querySelectorAll('.table-range-btn').forEach((b) => {
+          const on = Number(b.dataset.trange) === state.tableRange;
+          b.className = `table-range-btn py-2.5 rounded-xl text-sm font-bold border transition-all ${on ? ACTIVE_BTN : IDLE_BTN}`;
+        });
+      }
+
+      function syncPowersUI() {
+        document.querySelectorAll('.power-mode-btn').forEach((b) => {
+          const on = b.dataset.pmode === state.powerMode;
+          b.className = `power-mode-btn py-2.5 rounded-xl text-sm font-bold border transition-all ${on ? ACTIVE_BTN : IDLE_BTN}`;
+        });
+        $('sq-range-wrap').classList.toggle('hidden', state.powerMode === 'cubes');
+        $('cb-range-wrap').classList.toggle('hidden', state.powerMode === 'squares');
+
+        document.querySelectorAll('.sq-range-btn').forEach((b) => {
+          const on = Number(b.dataset.sqmax) === state.sqMax;
+          b.className = `sq-range-btn py-2.5 rounded-xl text-sm font-bold border transition-all ${on ? ACTIVE_BTN : IDLE_BTN}`;
+        });
+        document.querySelectorAll('.cb-range-btn').forEach((b) => {
+          const on = Number(b.dataset.cbmax) === state.cbMax;
+          b.className = `cb-range-btn py-2.5 rounded-xl text-sm font-bold border transition-all ${on ? ACTIVE_BTN : IDLE_BTN}`;
+        });
+      }
+
+      function syncPercentUI() {
+        document.querySelectorAll('.pct-dir-btn').forEach((b) => {
+          const on = b.dataset.pdir === state.pctDir;
+          b.className = `pct-dir-btn py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition-all ${on ? ACTIVE_BTN : IDLE_BTN}`;
+        });
+        document.querySelectorAll('.pct-input-btn').forEach((b) => {
+          const on = b.dataset.pinput === state.pctInput;
+          b.className = `pct-input-btn py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition-all ${on ? ACTIVE_BTN : IDLE_BTN}`;
+        });
+      }
+
+      // Launchers
+      function launchDrill() {
+        if (state.drillTopics.size === 0) {
+          showToast('Select at least one topic for your sprint.');
+          return;
+        }
+        startSession({
+          modeName: `${state.drillMins}-Minute Daily Active Recall Sprint`,
+          isTimedDrill: true,
+          durationMs: state.drillMins * 60 * 1000,
+          restartFn: launchDrill,
+        });
+      }
+
+      function launchArithmetic() {
+        if (state.arithOps.size === 0) {
+          showToast('Select at least one arithmetic operation.');
+          return;
+        }
+        const ops = Array.from(state.arithOps);
+        const qs = [];
+        for (let i = 0; i < state.arithCount; i++) {
+          qs.push(genArithmeticQuestion(ops[randInt(0, ops.length - 1)], state.arithDiff));
+        }
+        startSession({
+          modeName: `Arithmetic (${state.arithDiff.toUpperCase()} • ${state.arithCount} Qs)`,
+          questions: qs,
+          restartFn: launchArithmetic,
+        });
+      }
+
+      function validateTableInput() {
+        const val = parseInt($('table-number-input').value, 10);
+        if (Number.isNaN(val) || val < 1 || val > 999) {
+          showToast('Please enter a valid table number between 1 and 999.');
+          return false;
+        }
+        state.tableNum = val;
+        syncTablesUI();
+        return true;
+      }
+
+      function launchTablesQuiz() {
+        if (!validateTableInput()) return;
+        const pool = Array.from({ length: state.tableRange }, (_, i) => i + 1);
+        const mults = shuffle(pool).slice(0, 10);
+        const qs = mults.map((m) => ({
+          tag: `Table of ${state.tableNum}`,
+          prompt: `${state.tableNum} × ${m} = ?`,
+          inputType: 'type',
+          answerType: 'number',
+          correctVal: state.tableNum * m,
+          displayAnswer: String(state.tableNum * m),
+        }));
+        startSession({
+          modeName: `Multiplication Table of ${state.tableNum} (×1–${state.tableRange})`,
+          questions: qs,
+          restartFn: launchTablesQuiz,
+        });
+      }
+
+      function launchPowersQuiz() {
+        const qs = [];
+        if (state.powerMode === 'squares') {
+          const pool = shuffle(Array.from({ length: state.sqMax - 1 }, (_, i) => i + 2)).slice(0, 10);
+          pool.forEach((n) => qs.push(genPowerQuestion('squares', state.sqMax, n)));
+        } else if (state.powerMode === 'cubes') {
+          const pool = shuffle(Array.from({ length: state.cbMax - 1 }, (_, i) => i + 2)).slice(0, 10);
+          pool.forEach((n) => qs.push(genPowerQuestion('cubes', state.cbMax, n)));
+        } else {
+          for (let i = 0; i < 10; i++) {
+            const t = Math.random() < 0.5 ? 'squares' : 'cubes';
+            qs.push(genPowerQuestion(t, t === 'squares' ? state.sqMax : state.cbMax));
+          }
+        }
+        startSession({
+          modeName: `Squares & Cubes (${state.powerMode.toUpperCase()})`,
+          questions: qs,
+          restartFn: launchPowersQuiz,
+        });
+      }
+
+      function launchPercentQuiz() {
+        const items = shuffle(PCT_FRAC_DATA).slice(0, 10);
+        const qs = items.map((item) => genPercentQuestion(item, state.pctDir, state.pctInput));
+        startSession({
+          modeName: `Percentage ↔ Fraction (${state.pctInput.toUpperCase()})`,
+          questions: qs,
+          restartFn: launchPercentQuiz,
+        });
+      }
+
+      // -------------------------------------------------------
+      // 10. EVENT LISTENERS
+      // -------------------------------------------------------
+      $('brand-btn').addEventListener('click', () => switchTab('drill'));
+
+      $('sound-toggle-btn').addEventListener('click', () => {
+        state.soundOn = !state.soundOn;
+        $('sound-icon').textContent = state.soundOn ? '🔊' : '🔇';
+        $('sound-label').textContent = state.soundOn ? 'Sound ON' : 'Sound OFF';
+      });
+
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.nav));
+      });
+
+      // Mode 1: Drill
+      document.querySelectorAll('.drill-dur-btn').forEach((b) => {
+        b.addEventListener('click', () => { state.drillMins = Number(b.dataset.mins); syncDrillUI(); });
+      });
+      document.querySelectorAll('.drill-topic-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          const t = b.dataset.topic;
+          if (state.drillTopics.has(t)) state.drillTopics.delete(t);
+          else state.drillTopics.add(t);
+          syncDrillUI();
+        });
+      });
+      $('drill-select-all-btn').addEventListener('click', () => {
+        state.drillTopics = new Set(['add', 'sub', 'mul', 'div', 'sq', 'cb', 'pct']);
+        syncDrillUI();
+      });
+      $('start-drill-btn').addEventListener('click', launchDrill);
+
+      // Mode 2: Arithmetic
+      document.querySelectorAll('.arith-op-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          const op = b.dataset.op;
+          if (state.arithOps.has(op)) state.arithOps.delete(op);
+          else state.arithOps.add(op);
+          syncArithUI();
+        });
+      });
+      document.querySelectorAll('.arith-diff-btn').forEach((b) => {
+        b.addEventListener('click', () => { state.arithDiff = b.dataset.diff; syncArithUI(); });
+      });
+      document.querySelectorAll('.arith-count-btn').forEach((b) => {
+        b.addEventListener('click', () => { state.arithCount = Number(b.dataset.count); syncArithUI(); });
+      });
+      $('start-arith-btn').addEventListener('click', launchArithmetic);
+
+      // Mode 3: Tables
+      const quickWrap = $('table-quick-chips');
+      for (let i = 2; i <= 20; i++) {
+        const c = document.createElement('button');
+        c.type = 'button';
+        c.dataset.val = String(i);
+        c.textContent = String(i);
+        c.className = 't-chip';
+        c.addEventListener('click', () => { state.tableNum = i; syncTablesUI(); });
+        quickWrap.appendChild(c);
+      }
+      $('table-dec-btn').addEventListener('click', () => {
+        state.tableNum = Math.max(1, (parseInt($('table-number-input').value, 10) || 2) - 1);
+        syncTablesUI();
+      });
+      $('table-inc-btn').addEventListener('click', () => {
+        state.tableNum = Math.min(999, (parseInt($('table-number-input').value, 10) || 1) + 1);
+        syncTablesUI();
+      });
+      $('table-number-input').addEventListener('input', () => {
+        const v = parseInt($('table-number-input').value, 10);
+        if (!Number.isNaN(v) && v >= 1 && v <= 999) {
+          state.tableNum = v;
+          document.querySelectorAll('.t-chip').forEach((b) => {
+            const on = Number(b.dataset.val) === state.tableNum;
+            b.className = `t-chip min-w-[38px] h-9 px-2 rounded-lg text-xs font-bold border transition-all ${on ? ACTIVE_BTN : IDLE_BTN}`;
+          });
+        }
+      });
+      document.querySelectorAll('.table-range-btn').forEach((b) => {
+        b.addEventListener('click', () => { state.tableRange = Number(b.dataset.trange); syncTablesUI(); });
+      });
+      $('start-table-quiz-btn').addEventListener('click', launchTablesQuiz);
+      $('study-table-btn').addEventListener('click', () => {
+        if (!validateTableInput()) return;
+        const items = [];
+        for (let m = 1; m <= state.tableRange; m++) {
+          items.push({ left: `${state.tableNum} × ${m}`, right: String(state.tableNum * m) });
+        }
+        openStudyChart(`Table of ${state.tableNum}`, items, launchTablesQuiz);
+      });
+
+      // Mode 4: Squares & Cubes
+      document.querySelectorAll('.power-mode-btn').forEach((b) => {
+        b.addEventListener('click', () => { state.powerMode = b.dataset.pmode; syncPowersUI(); });
+      });
+      document.querySelectorAll('.sq-range-btn').forEach((b) => {
+        b.addEventListener('click', () => { state.sqMax = Number(b.dataset.sqmax); syncPowersUI(); });
+      });
+      document.querySelectorAll('.cb-range-btn').forEach((b) => {
+        b.addEventListener('click', () => { state.cbMax = Number(b.dataset.cbmax); syncPowersUI(); });
+      });
+      $('start-powers-quiz-btn').addEventListener('click', launchPowersQuiz);
+      $('study-powers-btn').addEventListener('click', () => {
+        const items = [];
+        if (state.powerMode !== 'cubes') {
+          for (let n = 1; n <= state.sqMax; n++) items.push({ left: `${n}²`, right: String(n * n) });
+        }
+        if (state.powerMode !== 'squares') {
+          for (let n = 1; n <= state.cbMax; n++) items.push({ left: `${n}³`, right: String(n * n * n) });
+        }
+        openStudyChart('Squares & Cubes Chart', items, launchPowersQuiz);
+      });
+
+      // Mode 5: % <-> Fractions
+      document.querySelectorAll('.pct-dir-btn').forEach((b) => {
+        b.addEventListener('click', () => { state.pctDir = b.dataset.pdir; syncPercentUI(); });
+      });
+      document.querySelectorAll('.pct-input-btn').forEach((b) => {
+        b.addEventListener('click', () => { state.pctInput = b.dataset.pinput; syncPercentUI(); });
+      });
+      $('start-percent-quiz-btn').addEventListener('click', launchPercentQuiz);
+      $('study-percent-btn').addEventListener('click', () => {
+        const items = PCT_FRAC_DATA.map((d) => ({ left: d.frac, right: d.pctLabel }));
+        openStudyChart('Percentage ↔ Fraction Chart', items, launchPercentQuiz);
+      });
+
+      // Study Controls
+      $('study-back-btn').addEventListener('click', () => switchTab(state.activeTab));
+      $('study-hide-btn').addEventListener('click', () => {
+        state.studyHide = !state.studyHide;
+        $('study-hide-btn').textContent = state.studyHide ? 'Show All Answers' : 'Hide Answers (Self-Test)';
+        renderStudyGrid();
+      });
+      $('study-start-quiz-btn').addEventListener('click', () => {
+        if (state.studyStartQuizFn) state.studyStartQuizFn();
+      });
+
+      // Quiz Controls
+      $('quiz-type-form').addEventListener('submit', handleTypeSubmit);
+      $('quiz-pause-btn').addEventListener('click', () => {
+        state.session.isPaused = true;
+        $('quiz-active-area').classList.add('hidden');
+        $('quiz-pause-overlay').classList.remove('hidden');
+      });
+      $('quiz-resume-btn').addEventListener('click', () => {
+        state.session.isPaused = false;
+        state.session.lastTickMs = Date.now();
+        $('quiz-pause-overlay').classList.add('hidden');
+        $('quiz-active-area').classList.remove('hidden');
+        if (state.session.currentQ && state.session.currentQ.inputType === 'type') {
+          $('quiz-answer-input').focus();
+        }
+      });
+      $('quiz-finish-btn').addEventListener('click', () => {
+        if (state.session.isTimedDrill) finishSession();
+        else switchTab(state.activeTab);
+      });
+
+      // Numpad
+      $('numpad-toggle-btn').addEventListener('click', () => {
+        state.numpadVisible = !state.numpadVisible;
+        $('onscreen-numpad').classList.toggle('hidden', !state.numpadVisible);
+        $('numpad-toggle-label').textContent = state.numpadVisible ? 'Hide On-Screen Number Pad' : 'Show On-Screen Number Pad';
+      });
+      $('onscreen-numpad').addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (!btn || state.session.isLocked || state.session.isPaused) return;
+        const key = btn.dataset.key;
+        const inp = $('quiz-answer-input');
+        if (key === 'C') inp.value = '';
+        else if (key === 'DEL') inp.value = inp.value.slice(0, -1);
+        else if (key === 'ENTER') handleTypeSubmit();
+        else if (inp.value.length < 10) inp.value += key;
+        inp.focus();
+      });
+
+      // Results Controls
+      $('res-again-btn').addEventListener('click', () => {
+        if (state.session.restartFn) state.session.restartFn();
+      });
+      $('res-retry-mistakes-btn').addEventListener('click', () => {
+        const missedQs = state.session.history.filter((h) => !h.isCorrect).map((h) => h.rawQ);
+        if (missedQs.length === 0) return;
+        startSession({
+          modeName: `Mistake Review (${state.session.modeName})`,
+          isRetryMistakes: true,
+          questions: shuffle(missedQs),
+          restartFn: state.session.restartFn,
+        });
+      });
+      $('res-menu-btn').addEventListener('click', () => switchTab(state.activeTab));
+
+      // Global Enter shortcut when locked during quiz
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && state.session.active && state.session.isLocked && !state.session.isPaused) {
+          e.preventDefault();
+          handleTypeSubmit();
+        }
+      });
+
+      // -------------------------------------------------------
+      // 11. INITIALIZE APP
+      // -------------------------------------------------------
+      syncDrillUI();
+      syncArithUI();
+      syncTablesUI();
+      syncPowersUI();
+      syncPercentUI();
+      switchTab('drill');
+    })();
+  </script>
+  
+  <script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/sw.js");
+    });
+  }
+</script>
+
+</body>
+</html>
