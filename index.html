@@ -740,14 +740,14 @@
       </div>
 
       <!-- PNG Icon Generator for PWA Install -->
-      <details class="icon-helper">
+      <!-- <details class="icon-helper">
         <summary>Need PNG icons for Vercel? Tap to download</summary>
         <div class="chips">
           <button class="chip small" id="dlIcon192">icon-192.png</button>
           <button class="chip small" id="dlIcon512">icon-512.png</button>
           <button class="chip small" id="dlIcon180">apple-touch-icon.png</button>
         </div>
-      </details>
+      </details> -->
     </section>
 
     <!-- STUDY SCREEN -->
@@ -1647,68 +1647,68 @@
     });
 
     // --- PNG ICON GENERATOR (192x192, 512x512, 180x180) ---
-    function drawRoundRect(ctx, x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.lineTo(x + w - r, y);
-      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-      ctx.lineTo(x + w, y + h - r);
-      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-      ctx.lineTo(x + r, y + h);
-      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-      ctx.lineTo(x, y + r);
-      ctx.quadraticCurveTo(x, y, x + r, y);
-      ctx.closePath();
-    }
+    // function drawRoundRect(ctx, x, y, w, h, r) {
+    //   ctx.beginPath();
+    //   ctx.moveTo(x + r, y);
+    //   ctx.lineTo(x + w - r, y);
+    //   ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    //   ctx.lineTo(x + w, y + h - r);
+    //   ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    //   ctx.lineTo(x + r, y + h);
+    //   ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    //   ctx.lineTo(x, y + r);
+    //   ctx.quadraticCurveTo(x, y, x + r, y);
+    //   ctx.closePath();
+    // }
 
-    function downloadPngIcon(size, filename) {
-      const canvas = document.createElement("canvas");
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext("2d");
-      const s = size / 512;
+    // function downloadPngIcon(size, filename) {
+    //   const canvas = document.createElement("canvas");
+    //   canvas.width = size;
+    //   canvas.height = size;
+    //   const ctx = canvas.getContext("2d");
+    //   const s = size / 512;
 
-      // Full-bleed background for clean OS masking
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(0, 0, size, size);
+    //   // Full-bleed background for clean OS masking
+    //   ctx.fillStyle = "#0f172a";
+    //   ctx.fillRect(0, 0, size, size);
 
-      // Inner rounded panel
-      ctx.fillStyle = "#1e293b";
-      drawRoundRect(ctx, 48 * s, 48 * s, 416 * s, 416 * s, 80 * s);
-      ctx.fill();
+    //   // Inner rounded panel
+    //   ctx.fillStyle = "#1e293b";
+    //   drawRoundRect(ctx, 48 * s, 48 * s, 416 * s, 416 * s, 80 * s);
+    //   ctx.fill();
 
-      // Multiply (×) on left
-      ctx.strokeStyle = "#3b82f6";
-      ctx.lineWidth = 30 * s;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(122 * s, 200 * s);
-      ctx.lineTo(234 * s, 312 * s);
-      ctx.moveTo(234 * s, 200 * s);
-      ctx.lineTo(122 * s, 312 * s);
-      ctx.stroke();
+    //   // Multiply (×) on left
+    //   ctx.strokeStyle = "#3b82f6";
+    //   ctx.lineWidth = 30 * s;
+    //   ctx.lineCap = "round";
+    //   ctx.beginPath();
+    //   ctx.moveTo(122 * s, 200 * s);
+    //   ctx.lineTo(234 * s, 312 * s);
+    //   ctx.moveTo(234 * s, 200 * s);
+    //   ctx.lineTo(122 * s, 312 * s);
+    //   ctx.stroke();
 
-      // Divide (÷) on right
-      ctx.beginPath();
-      ctx.moveTo(278 * s, 256 * s);
-      ctx.lineTo(390 * s, 256 * s);
-      ctx.stroke();
+    //   // Divide (÷) on right
+    //   ctx.beginPath();
+    //   ctx.moveTo(278 * s, 256 * s);
+    //   ctx.lineTo(390 * s, 256 * s);
+    //   ctx.stroke();
 
-      ctx.fillStyle = "#3b82f6";
-      ctx.beginPath();
-      ctx.arc(334 * s, 200 * s, 20 * s, 0, Math.PI * 2);
-      ctx.arc(334 * s, 312 * s, 20 * s, 0, Math.PI * 2);
-      ctx.fill();
+    //   ctx.fillStyle = "#3b82f6";
+    //   ctx.beginPath();
+    //   ctx.arc(334 * s, 200 * s, 20 * s, 0, Math.PI * 2);
+    //   ctx.arc(334 * s, 312 * s, 20 * s, 0, Math.PI * 2);
+    //   ctx.fill();
 
-      const a = document.createElement("a");
-      a.download = filename;
-      a.href = canvas.toDataURL("image/png");
-      a.click();
-    }
+    //   const a = document.createElement("a");
+    //   a.download = filename;
+    //   a.href = canvas.toDataURL("image/png");
+    //   a.click();
+    // }
 
-    document.getElementById("dlIcon192").addEventListener("click", () => downloadPngIcon(192, "icon-192.png"));
-    document.getElementById("dlIcon512").addEventListener("click", () => downloadPngIcon(512, "icon-512.png"));
-    document.getElementById("dlIcon180").addEventListener("click", () => downloadPngIcon(180, "apple-touch-icon.png"));
+    // document.getElementById("dlIcon192").addEventListener("click", () => downloadPngIcon(192, "icon-192.png"));
+    // document.getElementById("dlIcon512").addEventListener("click", () => downloadPngIcon(512, "icon-512.png"));
+    // document.getElementById("dlIcon180").addEventListener("click", () => downloadPngIcon(180, "apple-touch-icon.png"));
 
     // --- SERVICE WORKER ---
     if ("serviceWorker" in navigator) {
