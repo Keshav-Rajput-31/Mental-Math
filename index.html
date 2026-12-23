@@ -38,6 +38,10 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    button {
+      touch-action: manipulation;
+    }
+
     body {
       background: var(--bg);
       color: var(--text);
@@ -194,6 +198,10 @@
       border-color: var(--primary);
     }
 
+    #quizAnswerInput[readonly] {
+      cursor: default;
+    }
+
     .btn {
       width: 100%;
       padding: 13px 16px;
@@ -247,25 +255,6 @@
       color: var(--muted);
       margin-bottom: 16px;
       line-height: 1.45;
-    }
-
-    /* Icon helper */
-    .icon-helper {
-      margin-top: 18px;
-      padding-top: 12px;
-      border-top: 1px solid var(--card-light);
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .icon-helper summary {
-      cursor: pointer;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .icon-helper .chips {
-      margin-top: 8px;
     }
 
     /* Study Mode */
@@ -572,7 +561,7 @@
       <!-- TAB 1: DAILY DRILL -->
       <div class="tab-panel active" id="tab-drill">
         <div class="hint-box">
-          Timed active-recall sprint mixing your chosen topics. Correct answers auto-advance fast; wrong answers pause briefly so you can review.
+          Timed active-recall sprint mixing your chosen topics. Questions auto-advance after you answer; tap Next/OK to move immediately.
         </div>
 
         <div class="section-gap">
@@ -738,16 +727,6 @@
           <button class="btn btn-secondary" id="startPfStudyBtn">View Study Chart (All 37)</button>
         </div>
       </div>
-
-      <!-- PNG Icon Generator for PWA Install -->
-      <!-- <details class="icon-helper">
-        <summary>Need PNG icons for Vercel? Tap to download</summary>
-        <div class="chips">
-          <button class="chip small" id="dlIcon192">icon-192.png</button>
-          <button class="chip small" id="dlIcon512">icon-512.png</button>
-          <button class="chip small" id="dlIcon180">apple-touch-icon.png</button>
-        </div>
-      </details> -->
     </section>
 
     <!-- STUDY SCREEN -->
@@ -905,6 +884,12 @@
     let soundOn = true;
     let audioCtx = null;
 
+    // Remember on-screen keypad preference (stays active across MCQ & sessions)
+    let numpadEnabled = false;
+    try {
+      numpadEnabled = localStorage.getItem("mm_numpad") === "1";
+    } catch (_) {}
+
     // Session state
     let session = {
       isSprint: false,
@@ -934,11 +919,32 @@
       quiz: document.getElementById("quizScreen"),
       results: document.getElementById("resultsScreen")
     };
+    const quizNumpad = document.getElementById("quizNumpad");
 
     const showScreen = (name) => {
       Object.values(screens).forEach((s) => s.classList.remove("active"));
       screens[name].classList.add("active");
     };
+
+    function syncNumpadUI(q) {
+      const inp = document.getElementById("quizAnswerInput");
+      const toggleBtn = document.getElementById("quizNumpadToggleBtn");
+      if (!q || q.type === "mcq") {
+        quizNumpad.classList.remove("show");
+        return;
+      }
+      toggleBtn.textContent = numpadEnabled ? "Hide On-Screen Keypad" : "Show On-Screen Keypad";
+      if (numpadEnabled) {
+        quizNumpad.classList.add("show");
+        inp.readOnly = true;
+        inp.setAttribute("inputmode", "none");
+        inp.blur();
+      } else {
+        quizNumpad.classList.remove("show");
+        inp.readOnly = false;
+        inp.setAttribute("inputmode", q.inputMode || "numeric");
+      }
+    }
 
     // --- HELPERS ---
     const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
@@ -1011,7 +1017,7 @@
         chip.addEventListener("click", () => {
           const val = chip.dataset.val;
           if (setRef.has(val)) {
-            if (setRef.size === 1) return; // keep at least one active
+            if (setRef.size === 1) return;
             setRef.delete(val);
             chip.classList.remove("active");
           } else {
@@ -1392,12 +1398,11 @@
       const inputArea = document.getElementById("quizInputArea");
       const mcqArea = document.getElementById("quizMcqArea");
       const numpadToggle = document.getElementById("quizNumpadToggleWrap");
-      const numpad = document.getElementById("quizNumpad");
 
       if (q.type === "mcq") {
         inputArea.style.display = "none";
         numpadToggle.style.display = "none";
-        numpad.classList.remove("show");
+        syncNumpadUI(q);
         mcqArea.classList.add("show");
         mcqArea.innerHTML = "";
         q.options.forEach((opt) => {
@@ -1414,9 +1419,11 @@
         const inp = document.getElementById("quizAnswerInput");
         inp.value = "";
         inp.disabled = false;
-        inp.setAttribute("inputmode", q.inputMode || "numeric");
         document.getElementById("quizSubmitBtn").disabled = false;
-        setTimeout(() => inp.focus(), 40);
+        syncNumpadUI(q);
+        if (!numpadEnabled) {
+          setTimeout(() => inp.focus(), 40);
+        }
       }
     }
 
@@ -1485,13 +1492,13 @@
       nextBtn.textContent = isLast ? "See Results" : "Next →";
       nextBtn.style.display = "block";
 
-      if (isCorrect && session.isSprint) {
-        if (session.autoNextId) clearTimeout(session.autoNextId);
-        session.autoNextId = setTimeout(() => {
-          session.autoNextId = null;
-          if (!session.paused && screens.quiz.classList.contains("active")) advanceQuestion();
-        }, 420);
-      }
+      // Auto-advance in ALL modes (tap Next/OK/Enter to skip the pause)
+      const autoDelay = isCorrect ? 450 : 1300;
+      if (session.autoNextId) clearTimeout(session.autoNextId);
+      session.autoNextId = setTimeout(() => {
+        session.autoNextId = null;
+        if (!session.paused && screens.quiz.classList.contains("active")) advanceQuestion();
+      }, autoDelay);
     }
 
     function handleTypedSubmit() {
@@ -1575,7 +1582,8 @@
       const retryMistakesBtn = document.getElementById("resRetryMistakesBtn");
       if (mistakes.length > 0) {
         retryMistakesBtn.style.display = "block";
-        retryMistakesBtn.onclick = () => startQuizSession(shuffle(mistakes), () => startQuizSession(shuffle(mistakes), session.retryFn));
+        const retryMistakes = () => startQuizSession(shuffle(mistakes), retryMistakes);
+        retryMistakesBtn.onclick = retryMistakes;
       } else {
         retryMistakesBtn.style.display = "none";
       }
@@ -1625,16 +1633,22 @@
       }
     });
 
-    // On-screen keypad
-    const quizNumpad = document.getElementById("quizNumpad");
-    document.getElementById("quizNumpadToggleBtn").addEventListener("click", (e) => {
-      const shown = quizNumpad.classList.toggle("show");
-      e.target.textContent = shown ? "Hide On-Screen Keypad" : "Show On-Screen Keypad";
+    // On-screen keypad toggle & keys
+    document.getElementById("quizNumpadToggleBtn").addEventListener("click", () => {
+      numpadEnabled = !numpadEnabled;
+      try { localStorage.setItem("mm_numpad", numpadEnabled ? "1" : "0"); } catch (_) {}
+      const q = currentQ();
+      if (!q) return;
+      syncNumpadUI(q);
+      if (!numpadEnabled && q.type === "input" && !session.awaitingNext) {
+        document.getElementById("quizAnswerInput").focus();
+      }
     });
 
     quizNumpad.addEventListener("click", (e) => {
-      if (e.target.tagName !== "BUTTON" || session.paused) return;
-      const key = e.target.dataset.key;
+      const btn = e.target.closest("button");
+      if (!btn || session.paused) return;
+      const key = btn.dataset.key;
       const inp = document.getElementById("quizAnswerInput");
       if (key === "ENTER") {
         handleTypedSubmit();
@@ -1645,70 +1659,6 @@
       else if (key === "DEL") inp.value = inp.value.slice(0, -1);
       else inp.value += key;
     });
-
-    // --- PNG ICON GENERATOR (192x192, 512x512, 180x180) ---
-    // function drawRoundRect(ctx, x, y, w, h, r) {
-    //   ctx.beginPath();
-    //   ctx.moveTo(x + r, y);
-    //   ctx.lineTo(x + w - r, y);
-    //   ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-    //   ctx.lineTo(x + w, y + h - r);
-    //   ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    //   ctx.lineTo(x + r, y + h);
-    //   ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-    //   ctx.lineTo(x, y + r);
-    //   ctx.quadraticCurveTo(x, y, x + r, y);
-    //   ctx.closePath();
-    // }
-
-    // function downloadPngIcon(size, filename) {
-    //   const canvas = document.createElement("canvas");
-    //   canvas.width = size;
-    //   canvas.height = size;
-    //   const ctx = canvas.getContext("2d");
-    //   const s = size / 512;
-
-    //   // Full-bleed background for clean OS masking
-    //   ctx.fillStyle = "#0f172a";
-    //   ctx.fillRect(0, 0, size, size);
-
-    //   // Inner rounded panel
-    //   ctx.fillStyle = "#1e293b";
-    //   drawRoundRect(ctx, 48 * s, 48 * s, 416 * s, 416 * s, 80 * s);
-    //   ctx.fill();
-
-    //   // Multiply (×) on left
-    //   ctx.strokeStyle = "#3b82f6";
-    //   ctx.lineWidth = 30 * s;
-    //   ctx.lineCap = "round";
-    //   ctx.beginPath();
-    //   ctx.moveTo(122 * s, 200 * s);
-    //   ctx.lineTo(234 * s, 312 * s);
-    //   ctx.moveTo(234 * s, 200 * s);
-    //   ctx.lineTo(122 * s, 312 * s);
-    //   ctx.stroke();
-
-    //   // Divide (÷) on right
-    //   ctx.beginPath();
-    //   ctx.moveTo(278 * s, 256 * s);
-    //   ctx.lineTo(390 * s, 256 * s);
-    //   ctx.stroke();
-
-    //   ctx.fillStyle = "#3b82f6";
-    //   ctx.beginPath();
-    //   ctx.arc(334 * s, 200 * s, 20 * s, 0, Math.PI * 2);
-    //   ctx.arc(334 * s, 312 * s, 20 * s, 0, Math.PI * 2);
-    //   ctx.fill();
-
-    //   const a = document.createElement("a");
-    //   a.download = filename;
-    //   a.href = canvas.toDataURL("image/png");
-    //   a.click();
-    // }
-
-    // document.getElementById("dlIcon192").addEventListener("click", () => downloadPngIcon(192, "icon-192.png"));
-    // document.getElementById("dlIcon512").addEventListener("click", () => downloadPngIcon(512, "icon-512.png"));
-    // document.getElementById("dlIcon180").addEventListener("click", () => downloadPngIcon(180, "apple-touch-icon.png"));
 
     // --- SERVICE WORKER ---
     if ("serviceWorker" in navigator) {
