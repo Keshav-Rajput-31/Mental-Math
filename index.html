@@ -14,7 +14,6 @@
   <meta name="apple-mobile-web-app-title" content="MentalMath" />
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-  <link rel="icon.svg" href="/icon.svg" />
 
   <style>
     :root {
@@ -201,6 +200,24 @@
 
     #quizAnswerInput[readonly] {
       cursor: default;
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .range-row input {
+      min-width: 0;
+      text-align: center;
+    }
+
+    .range-sep {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.9rem;
     }
 
     .btn {
@@ -579,8 +596,8 @@
           <label class="field-label">Include Topics (select 1 or more)</label>
           <div class="chips" id="drillCatChips">
             <button class="chip active" data-val="arith">Arithmetic (+ − × ÷)</button>
-            <button class="chip active" data-val="sq">Squares (1–30)</button>
-            <button class="chip active" data-val="cube">Cubes (1–15)</button>
+            <button class="chip active" data-val="sq" id="drillSqChip">Squares (1–30)</button>
+            <button class="chip active" data-val="cube" id="drillCubeChip">Cubes (1–15)</button>
             <button class="chip active" data-val="pct">% ↔ Fraction (MCQ)</button>
           </div>
         </div>
@@ -625,7 +642,7 @@
       <div class="tab-panel" id="tab-tables">
         <div class="section-gap">
           <label class="field-label" for="tableInput">Enter table number (1 – 999)</label>
-          <input type="number" id="tableInput" min="1" max="999" value="12" />
+          <input type="number" id="tableInput" inputmode="numeric" min="1" max="999" value="12" />
         </div>
 
         <div class="section-gap">
@@ -659,34 +676,37 @@
         </div>
 
         <div class="section-gap" id="sqMaxWrap">
-          <label class="field-label">Squares Range</label>
+          <label class="field-label">Squares Range (all numbers included once, no repeats)</label>
           <div class="chips" id="scSqMaxChips">
             <button class="chip" data-val="15">1 – 15</button>
             <button class="chip active" data-val="30">1 – 30</button>
             <button class="chip" data-val="50">1 – 50</button>
+            <button class="chip" data-val="100">1 – 100</button>
+          </div>
+          <div class="range-row">
+            <input type="number" id="scSqMinInput" inputmode="numeric" min="1" max="999" value="1" placeholder="From" aria-label="Squares range start" />
+            <span class="range-sep">to</span>
+            <input type="number" id="scSqMaxInput" inputmode="numeric" min="1" max="999" value="30" placeholder="To" aria-label="Squares range end" />
           </div>
         </div>
 
         <div class="section-gap" id="cubeMaxWrap" style="display:none;">
-          <label class="field-label">Cubes Range</label>
+          <label class="field-label">Cubes Range (all numbers included once, no repeats)</label>
           <div class="chips" id="scCubeMaxChips">
             <button class="chip" data-val="10">1 – 10</button>
             <button class="chip active" data-val="15">1 – 15</button>
             <button class="chip" data-val="20">1 – 20</button>
+            <button class="chip" data-val="30">1 – 30</button>
           </div>
-        </div>
-
-        <div class="section-gap">
-          <label class="field-label">Questions</label>
-          <div class="chips" id="scCountChips">
-            <button class="chip active" data-val="10">10</button>
-            <button class="chip" data-val="20">20</button>
-            <button class="chip" data-val="30">30</button>
+          <div class="range-row">
+            <input type="number" id="scCubeMinInput" inputmode="numeric" min="1" max="100" value="1" placeholder="From" aria-label="Cubes range start" />
+            <span class="range-sep">to</span>
+            <input type="number" id="scCubeMaxInput" inputmode="numeric" min="1" max="100" value="15" placeholder="To" aria-label="Cubes range end" />
           </div>
         </div>
 
         <div class="btn-stack">
-          <button class="btn btn-primary" id="startScQuizBtn">Start Squares / Cubes Quiz</button>
+          <button class="btn btn-primary" id="startScQuizBtn">Start Quiz (30 Questions)</button>
           <button class="btn btn-secondary" id="startScStudyBtn">View Study Chart</button>
         </div>
       </div>
@@ -874,9 +894,10 @@
       tableNum: 12,
       tableMax: 10,
       scType: "sq",
+      scSqMin: 1,
       scSqMax: 30,
+      scCubeMin: 1,
       scCubeMax: 15,
-      scCount: 10,
       pfDir: "pct2frac",
       pfMode: "mcq",
       pfCount: 10
@@ -885,7 +906,7 @@
     let soundOn = true;
     let audioCtx = null;
 
-    // Remember on-screen keypad preference (stays active across MCQ & sessions)
+    // Remember on-screen keypad preference across MCQ & sessions
     let numpadEnabled = false;
     try {
       numpadEnabled = localStorage.getItem("mm_numpad") === "1";
@@ -1038,18 +1059,112 @@
 
     bindSingleSelect("tableRangeChips", (v) => (config.tableMax = Number(v)));
 
-    bindSingleSelect("scTypeChips", (v) => {
-      config.scType = v;
-      document.getElementById("sqMaxWrap").style.display = v === "cube" ? "none" : "block";
-      document.getElementById("cubeMaxWrap").style.display = v === "sq" ? "none" : "block";
-    });
-    bindSingleSelect("scSqMaxChips", (v) => (config.scSqMax = Number(v)));
-    bindSingleSelect("scCubeMaxChips", (v) => (config.scCubeMax = Number(v)));
-    bindSingleSelect("scCountChips", (v) => (config.scCount = Number(v)));
-
     bindSingleSelect("pfDirChips", (v) => (config.pfDir = v));
     bindSingleSelect("pfModeChips", (v) => (config.pfMode = v));
     bindSingleSelect("pfCountChips", (v) => (config.pfCount = Number(v)));
+
+    // --- SQUARES & CUBES CUSTOM RANGE SYNC ---
+    const scSqMinInput = document.getElementById("scSqMinInput");
+    const scSqMaxInput = document.getElementById("scSqMaxInput");
+    const scCubeMinInput = document.getElementById("scCubeMinInput");
+    const scCubeMaxInput = document.getElementById("scCubeMaxInput");
+
+    function getScRangeTotal() {
+      const sqCount = config.scSqMax - config.scSqMin + 1;
+      const cubeCount = config.scCubeMax - config.scCubeMin + 1;
+      if (config.scType === "sq") return sqCount;
+      if (config.scType === "cube") return cubeCount;
+      return sqCount + cubeCount;
+    }
+
+    function updateScLabels() {
+      const total = getScRangeTotal();
+      document.getElementById("startScQuizBtn").textContent =
+        `Start Quiz (${total} ${total === 1 ? "Question" : "Questions"})`;
+      document.getElementById("drillSqChip").textContent =
+        `Squares (${config.scSqMin}–${config.scSqMax})`;
+      document.getElementById("drillCubeChip").textContent =
+        `Cubes (${config.scCubeMin}–${config.scCubeMax})`;
+    }
+
+    function syncScUI() {
+      const v = config.scType;
+      document.getElementById("sqMaxWrap").style.display = v === "cube" ? "none" : "block";
+      document.getElementById("cubeMaxWrap").style.display = v === "sq" ? "none" : "block";
+
+      scSqMinInput.value = config.scSqMin;
+      scSqMaxInput.value = config.scSqMax;
+      scCubeMinInput.value = config.scCubeMin;
+      scCubeMaxInput.value = config.scCubeMax;
+
+      document.querySelectorAll("#scSqMaxChips .chip").forEach((c) => {
+        c.classList.toggle("active", config.scSqMin === 1 && Number(c.dataset.val) === config.scSqMax);
+      });
+      document.querySelectorAll("#scCubeMaxChips .chip").forEach((c) => {
+        c.classList.toggle("active", config.scCubeMin === 1 && Number(c.dataset.val) === config.scCubeMax);
+      });
+
+      updateScLabels();
+    }
+
+    function bindRangeInputs(minEl, maxEl, minKey, maxKey, chipContainerId, defaultMax, limit) {
+      const onInput = () => {
+        const a = parseInt(minEl.value, 10);
+        const b = parseInt(maxEl.value, 10);
+        if (isNaN(a) || isNaN(b) || a < 1 || b < 1 || a > limit || b > limit) return;
+        const lo = Math.min(a, b);
+        const hi = Math.max(a, b);
+        config[minKey] = lo;
+        config[maxKey] = hi;
+        document.querySelectorAll(`#${chipContainerId} .chip`).forEach((c) => {
+          c.classList.toggle("active", lo === 1 && Number(c.dataset.val) === hi);
+        });
+        updateScLabels();
+      };
+
+      const normalize = () => {
+        let a = parseInt(minEl.value, 10);
+        let b = parseInt(maxEl.value, 10);
+        if (isNaN(a) || a < 1) a = 1;
+        if (isNaN(b) || b < 1) b = defaultMax;
+        a = Math.min(a, limit);
+        b = Math.min(b, limit);
+        if (a > b) [a, b] = [b, a];
+        config[minKey] = a;
+        config[maxKey] = b;
+        syncScUI();
+      };
+
+      minEl.addEventListener("input", onInput);
+      maxEl.addEventListener("input", onInput);
+      minEl.addEventListener("blur", normalize);
+      maxEl.addEventListener("blur", normalize);
+      return normalize;
+    }
+
+    const normalizeSqRange = bindRangeInputs(scSqMinInput, scSqMaxInput, "scSqMin", "scSqMax", "scSqMaxChips", 30, 999);
+    const normalizeCubeRange = bindRangeInputs(scCubeMinInput, scCubeMaxInput, "scCubeMin", "scCubeMax", "scCubeMaxChips", 15, 100);
+
+    function normalizeScInputs() {
+      if (config.scType === "sq" || config.scType === "mixed") normalizeSqRange();
+      if (config.scType === "cube" || config.scType === "mixed") normalizeCubeRange();
+    }
+
+    bindSingleSelect("scTypeChips", (v) => {
+      config.scType = v;
+      syncScUI();
+    });
+    bindSingleSelect("scSqMaxChips", (v) => {
+      config.scSqMin = 1;
+      config.scSqMax = Number(v);
+      syncScUI();
+    });
+    bindSingleSelect("scCubeMaxChips", (v) => {
+      config.scCubeMin = 1;
+      config.scCubeMax = Number(v);
+      syncScUI();
+    });
+    syncScUI();
 
     // Quick pick chips for Tables (2 to 20)
     const tableInput = document.getElementById("tableInput");
@@ -1182,8 +1297,8 @@
     function makeSprintQuestion() {
       const cat = pick([...config.drillCats]);
       if (cat === "arith") return makeArithQ([...config.arithOps], config.arithDiff);
-      if (cat === "sq") return makeSquareQ(rand(1, 30));
-      if (cat === "cube") return makeCubeQ(rand(1, 15));
+      if (cat === "sq") return makeSquareQ(rand(config.scSqMin, config.scSqMax));
+      if (cat === "cube") return makeCubeQ(rand(config.scCubeMin, config.scCubeMax));
       const dir = Math.random() < 0.5 ? "pct2frac" : "frac2pct";
       return makePctFracQ(pick(PCT_FRAC_DATA), dir, "mcq");
     }
@@ -1205,7 +1320,13 @@
       session.studyRows.forEach((r) => {
         const div = document.createElement("div");
         div.className = "study-row" + (session.studyHidden ? " hidden-ans" : "");
-        div.innerHTML = `<span>${r.left}</span><span class="ans">${r.right}</span>`;
+        const left = document.createElement("span");
+        left.textContent = r.left;
+        const right = document.createElement("span");
+        right.className = "ans";
+        right.textContent = r.right;
+        div.appendChild(left);
+        div.appendChild(right);
         div.addEventListener("click", () => div.classList.toggle("hidden-ans"));
         list.appendChild(div);
       });
@@ -1248,32 +1369,34 @@
     function buildScPool() {
       const pool = [];
       if (config.scType === "sq" || config.scType === "mixed") {
-        for (let i = 1; i <= config.scSqMax; i++) pool.push(makeSquareQ(i));
+        for (let i = config.scSqMin; i <= config.scSqMax; i++) pool.push(makeSquareQ(i));
       }
       if (config.scType === "cube" || config.scType === "mixed") {
-        for (let i = 1; i <= config.scCubeMax; i++) pool.push(makeCubeQ(i));
+        for (let i = config.scCubeMin; i <= config.scCubeMax; i++) pool.push(makeCubeQ(i));
       }
       return pool;
     }
 
     document.getElementById("startScQuizBtn").addEventListener("click", () => {
-      const pool = buildScPool();
-      const qs = [];
-      while (qs.length < config.scCount) {
-        qs.push(...shuffle(pool));
-      }
-      startQuizSession(qs.slice(0, config.scCount), () => document.getElementById("startScQuizBtn").click());
+      normalizeScInputs();
+      const qs = shuffle(buildScPool());
+      startQuizSession(qs, () => document.getElementById("startScQuizBtn").click());
     });
 
     document.getElementById("startScStudyBtn").addEventListener("click", () => {
+      normalizeScInputs();
       const rows = [];
       if (config.scType === "sq" || config.scType === "mixed") {
-        for (let i = 1; i <= config.scSqMax; i++) rows.push({ left: `${i}²`, right: String(i * i) });
+        for (let i = config.scSqMin; i <= config.scSqMax; i++) rows.push({ left: `${i}²`, right: String(i * i) });
       }
       if (config.scType === "cube" || config.scType === "mixed") {
-        for (let i = 1; i <= config.scCubeMax; i++) rows.push({ left: `${i}³`, right: String(i * i * i) });
+        for (let i = config.scCubeMin; i <= config.scCubeMax; i++) rows.push({ left: `${i}³`, right: String(i * i * i) });
       }
-      const title = config.scType === "sq" ? "Squares Chart" : config.scType === "cube" ? "Cubes Chart" : "Squares & Cubes";
+      const title = config.scType === "sq"
+        ? `Squares (${config.scSqMin}–${config.scSqMax})`
+        : config.scType === "cube"
+          ? `Cubes (${config.scCubeMin}–${config.scCubeMax})`
+          : "Squares & Cubes";
       openStudy(title, rows, () => document.getElementById("startScQuizBtn").click());
     });
 
@@ -1573,10 +1696,19 @@
         if (!r.isCorrect) mistakes.push(r.q);
         const div = document.createElement("div");
         div.className = `review-item ${r.isCorrect ? "correct" : "wrong"}`;
-        div.innerHTML = `
-          <span>${r.q.prompt.replace(" = ?", "")} = <strong>${r.q.answerDisplay}</strong></span>
-          <span class="${r.isCorrect ? "badge-ok" : "badge-err"}">${r.isCorrect ? "✓" : `✗ ${r.userAns}`}</span>
-        `;
+
+        const left = document.createElement("span");
+        left.textContent = `${r.q.prompt.replace(" = ?", "")} = `;
+        const strong = document.createElement("strong");
+        strong.textContent = r.q.answerDisplay;
+        left.appendChild(strong);
+
+        const right = document.createElement("span");
+        right.className = r.isCorrect ? "badge-ok" : "badge-err";
+        right.textContent = r.isCorrect ? "✓" : `✗ ${r.userAns}`;
+
+        div.appendChild(left);
+        div.appendChild(right);
         list.appendChild(div);
       });
 
