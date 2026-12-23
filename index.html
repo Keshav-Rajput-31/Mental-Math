@@ -557,6 +557,88 @@
         grid-template-columns: 1fr;
       }
     }
+        /* --- Full-Screen Mobile Layout --- */
+    body {
+      padding: 0;
+      display: block;
+      background: var(--bg);
+    }
+
+    .app {
+      max-width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      border-radius: 0;
+      box-shadow: none;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      padding: max(18px, env(safe-area-inset-top)) 16px max(22px, env(safe-area-inset-bottom));
+    }
+
+    .screen.active,
+    .tab-panel.active {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .section-gap {
+      margin-bottom: 20px;
+    }
+
+    /* Keep chips, inputs, and cards distinct against the full-screen background */
+    .tab-btn:not(.active),
+    .chip:not(.active),
+    input[type="number"],
+    input[type="text"],
+    .hint-box,
+    .study-row,
+    .mcq-opt:not(.correct):not(.wrong),
+    .numpad button:not(.op-key):not(:active),
+    .stat-card,
+    .review-item,
+    .progress-bar {
+      background: var(--card);
+    }
+
+    /* Anchor main action buttons cleanly toward the bottom */
+    .tab-panel > .btn {
+      margin-top: auto;
+    }
+
+    .tab-panel > .btn-stack,
+    #studyScreen > .btn-stack,
+    #resultsScreen > .btn-stack,
+    #quizScreen > .btn-row {
+      margin-top: auto;
+      padding-top: 16px;
+    }
+
+    #quizScreen .q-wrap {
+      margin: auto 0;
+      padding: 20px 0;
+    }
+
+    .study-grid,
+    .review-list {
+      max-height: none;
+      flex: 1;
+    }
+
+    .study-grid {
+      align-content: start;
+    }
+
+    @media (min-width: 600px) {
+      .app {
+        max-width: 540px;
+        margin: 0 auto;
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+    }
+
   </style>
 </head>
 <body>
