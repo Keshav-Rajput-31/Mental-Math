@@ -64,7 +64,12 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      padding: max(14px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+      padding: max(12px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+    }
+
+    .app.game-play-pad {
+      padding-left: 8px;
+      padding-right: 8px;
     }
 
     header,
@@ -74,7 +79,10 @@
     .progress-bar,
     .stats-grid,
     .btn-stack,
-    .btn-row {
+    .btn-row,
+    .mem-top-bar,
+    .mem-stats,
+    .mem-pick {
       flex-shrink: 0;
     }
 
@@ -82,19 +90,45 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       margin-bottom: 12px;
       padding-bottom: 10px;
       border-bottom: 1px solid var(--card-light);
     }
 
     header h1 {
-      font-size: 1.3rem;
+      font-size: 1.24rem;
       font-weight: 800;
       letter-spacing: -0.02em;
+      white-space: nowrap;
     }
 
     header h1 span {
       color: var(--primary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .game-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .game-btn.in-game {
+      background: var(--card-light);
+      color: var(--text);
     }
 
     .sound-btn {
@@ -102,10 +136,11 @@
       color: var(--text);
       border: none;
       border-radius: 8px;
-      padding: 6px 12px;
-      font-size: 0.82rem;
+      padding: 6px 10px;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .tabs {
@@ -316,6 +351,7 @@
     .tab-panel > .btn-stack,
     #studyScreen > .btn-stack,
     #resultsScreen > .btn-stack,
+    #gameMenuScreen > .btn-stack,
     #quizScreen > .btn-row {
       margin-top: auto;
       padding-top: 12px;
@@ -618,7 +654,220 @@
     .badge-ok { color: var(--success); font-weight: 700; white-space: nowrap; }
     .badge-err { color: var(--danger); font-weight: 700; text-align: right; }
 
+    /* Memory Game */
+    .mem-menu-head {
+      text-align: center;
+      margin-bottom: 14px;
+      flex-shrink: 0;
+    }
+
+    .mem-menu-head h2 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .mem-menu-head p {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .mem-levels {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      align-content: start;
+    }
+
+    .mem-level-btn {
+      width: 100%;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--card-light);
+      border-left: 5px solid var(--primary);
+      border-radius: 12px;
+      padding: 15px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.08s ease;
+    }
+
+    .mem-level-btn:active {
+      transform: scale(0.98);
+    }
+
+    .mem-level-btn.easy   { border-left-color: #22c55e; }
+    .mem-level-btn.medium { border-left-color: #3b82f6; }
+    .mem-level-btn.hard   { border-left-color: #f59e0b; }
+    .mem-level-btn.god    { border-left-color: #ef4444; }
+
+    .mem-level-title {
+      font-size: 1.06rem;
+      font-weight: 800;
+    }
+
+    .mem-level-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .mem-level-badge {
+      background: var(--bg);
+      border: 1px solid var(--card-light);
+      border-radius: 99px;
+      padding: 5px 11px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .mem-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .mem-mini-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--card-light);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mem-level-tag {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.16);
+      padding: 5px 10px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    .mem-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      padding: 0 2px;
+    }
+
+    .mem-stats .mem-timer {
+      color: var(--warning);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mem-pick {
+      background: var(--card);
+      border: 1px solid var(--card-light);
+      border-radius: 8px;
+      padding: 6px 10px;
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+      min-height: 31px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mem-board-wrap {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+      display: flex;
+      padding: 2px;
+    }
+
+    .mem-grid {
+      display: grid;
+      margin: auto;
+      flex-shrink: 0;
+    }
+
+    .mem-cell {
+      border: 1px solid #3b4b63;
+      background: #1e293b;
+      color: transparent;
+      border-radius: 4px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      cursor: pointer;
+      user-select: none;
+      line-height: 1;
+      overflow: hidden;
+    }
+
+    .mem-cell.revealed {
+      background: #2563eb;
+      border-color: #60a5fa;
+      color: #fff;
+    }
+
+    .mem-cell.wrong {
+      background: #b91c1c;
+      border-color: #f87171;
+      color: #fff;
+    }
+
+    .mem-cell.matched {
+      background: #374151;
+      border-color: #4b5563;
+      color: #9ca3af;
+      opacity: 0.42;
+      cursor: default;
+    }
+
+    .mem-win-box {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      padding: 10px 6px;
+    }
+
+    .mem-win-box.show {
+      display: flex;
+    }
+
+    .mem-win-box h2 {
+      text-align: center;
+      font-size: 1.4rem;
+      color: var(--success);
+    }
+
     @media (max-width: 390px) {
+      header h1 {
+        font-size: 1.12rem;
+      }
       .study-grid {
         grid-template-columns: 1fr;
       }
@@ -631,14 +880,20 @@
         padding-left: 24px;
         padding-right: 24px;
       }
+      .app.game-wide {
+        max-width: 780px;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="app" id="appRoot">
     <header>
       <h1>Mental<span>Math</span> Pro</h1>
-      <button class="sound-btn" id="soundToggle">Sound: ON</button>
+      <div class="header-actions">
+        <button class="game-btn" id="headerGameBtn">Game</button>
+        <button class="sound-btn" id="soundToggle">Sound: ON</button>
+      </div>
     </header>
 
     <!-- HOME SCREEN -->
@@ -1082,6 +1337,102 @@
         <button class="btn btn-secondary" id="resHomeBtn">Back to Home</button>
       </div>
     </section>
+
+    <!-- MEMORY GAME: LEVEL SELECT -->
+    <section id="gameMenuScreen" class="screen">
+      <div class="mem-menu-head">
+        <h2>Memory Game</h2>
+        <p>Find matching number pairs hidden in random boxes. Each match scores <strong>+1 point</strong> and grays out both boxes.</p>
+      </div>
+
+      <div class="mem-levels">
+        <button class="mem-level-btn easy" data-level="low">
+          <div>
+            <div class="mem-level-title">Easy (Low)</div>
+            <div class="mem-level-sub">36 boxes · 18 random pairs</div>
+          </div>
+          <span class="mem-level-badge">6 × 6</span>
+        </button>
+
+        <button class="mem-level-btn medium" data-level="medium">
+          <div>
+            <div class="mem-level-title">Medium</div>
+            <div class="mem-level-sub">144 boxes · 72 random pairs</div>
+          </div>
+          <span class="mem-level-badge">12 × 12</span>
+        </button>
+
+        <button class="mem-level-btn hard" data-level="high">
+          <div>
+            <div class="mem-level-title">Hard (High)</div>
+            <div class="mem-level-sub">256 boxes · 128 random pairs</div>
+          </div>
+          <span class="mem-level-badge">16 × 16</span>
+        </button>
+
+        <button class="mem-level-btn god" data-level="god">
+          <div>
+            <div class="mem-level-title">God Level</div>
+            <div class="mem-level-sub">400 boxes · 200 random pairs</div>
+          </div>
+          <span class="mem-level-badge">20 × 20</span>
+        </button>
+      </div>
+
+      <div class="btn-stack">
+        <button class="btn btn-secondary" id="memMenuBackBtn">Back to MentalMath</button>
+      </div>
+    </section>
+
+    <!-- MEMORY GAME: PLAY BOARD -->
+    <section id="memPlayScreen" class="screen">
+      <div class="mem-top-bar">
+        <button class="mem-mini-btn" id="memBackLevelsBtn">← Levels</button>
+        <span class="mem-level-tag" id="memLevelTag">Easy · 6×6</span>
+        <div style="display:flex; gap:6px;">
+          <button class="mem-mini-btn" id="memZoomBtn">Zoom: Fit</button>
+          <button class="mem-mini-btn" id="memRestartBtn">Restart</button>
+        </div>
+      </div>
+
+      <div class="mem-stats">
+        <span id="memScore">Score: 0 / 18</span>
+        <span id="memMoves">Moves: 0</span>
+        <span class="mem-timer" id="memTimer">00:00</span>
+      </div>
+
+      <div class="mem-pick" id="memPick">Tap any box to reveal a number</div>
+
+      <div class="mem-board-wrap" id="memBoardWrap">
+        <div class="mem-grid" id="memGrid"></div>
+      </div>
+
+      <div class="mem-win-box" id="memWinBox">
+        <h2 id="memWinTitle">Level Cleared!</h2>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-val" id="memWinScore">18 / 18</div>
+            <div class="stat-label">Points</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="memWinMoves">0</div>
+            <div class="stat-label">Moves</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="memWinTime">00:00</div>
+            <div class="stat-label">Time</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="memWinAcc">0%</div>
+            <div class="stat-label">Efficiency</div>
+          </div>
+        </div>
+        <div class="btn-stack">
+          <button class="btn btn-primary" id="memWinAgainBtn">Play Again</button>
+          <button class="btn btn-secondary" id="memWinLevelsBtn">Choose Level</button>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script>
@@ -1128,6 +1479,18 @@
 
     const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
     const MUL_FIXED_PRESETS = [11, 12, 15, 22, 25, 37, 99, 125];
+
+    const MEM_LEVELS = {
+      low:    { key: "low",    label: "Easy",   size: 6,  maxPool: 99 },
+      medium: { key: "medium", label: "Medium", size: 12, maxPool: 99 },
+      high:   { key: "high",   label: "Hard",   size: 16, maxPool: 199 },
+      god:    { key: "god",    label: "God",    size: 20, maxPool: 299 }
+    };
+    const MEM_ZOOM_STEPS = [
+      { mult: 1,   label: "Fit" },
+      { mult: 1.8, label: "1.8×" },
+      { mult: 2.6, label: "2.6×" }
+    ];
 
     // --- APP STATE ---
     const config = {
@@ -1195,20 +1558,60 @@
       studyHidden: false
     };
 
+    // Memory Game state
+    let mem = {
+      levelKey: "low",
+      size: 6,
+      totalPairs: 18,
+      tiles: [],
+      firstIdx: null,
+      secondIdx: null,
+      score: 0,
+      moves: 0,
+      startTime: 0,
+      timerId: null,
+      hideTimer: null,
+      zoomIdx: 0,
+      active: false
+    };
+
     // --- DOM ---
+    const appRoot = document.getElementById("appRoot");
+    const headerGameBtn = document.getElementById("headerGameBtn");
     const screens = {
       home: document.getElementById("homeScreen"),
       study: document.getElementById("studyScreen"),
       quiz: document.getElementById("quizScreen"),
-      results: document.getElementById("resultsScreen")
+      results: document.getElementById("resultsScreen"),
+      gameMenu: document.getElementById("gameMenuScreen"),
+      memPlay: document.getElementById("memPlayScreen")
     };
     const quizNumpad = document.getElementById("quizNumpad");
     const quizAnswerInput = document.getElementById("quizAnswerInput");
+    const memGrid = document.getElementById("memGrid");
+    const memBoardWrap = document.getElementById("memBoardWrap");
 
     const showScreen = (name) => {
       Object.values(screens).forEach((s) => s.classList.remove("active"));
       screens[name].classList.add("active");
+      const inGame = name === "gameMenu" || name === "memPlay";
+      headerGameBtn.textContent = inGame ? "← Math" : "Game";
+      headerGameBtn.classList.toggle("in-game", inGame);
+      appRoot.classList.toggle("game-wide", name === "memPlay");
+      appRoot.classList.toggle("game-play-pad", name === "memPlay");
     };
+
+    headerGameBtn.addEventListener("click", () => {
+      const inGame = screens.gameMenu.classList.contains("active") || screens.memPlay.classList.contains("active");
+      if (inGame) {
+        clearMemoryTimers();
+        mem.active = false;
+        showScreen("home");
+      } else {
+        clearTimers();
+        showScreen("gameMenu");
+      }
+    });
 
     function syncNumpadUI(q) {
       const toggleBtn = document.getElementById("quizNumpadToggleBtn");
@@ -1218,7 +1621,6 @@
         toggleWrap.style.display = "none";
         return;
       }
-      // Single-letter answers require the text keyboard instead of the numeric keypad
       if (q.checkType === "letter") {
         quizNumpad.classList.remove("show");
         toggleWrap.style.display = "none";
@@ -1246,7 +1648,6 @@
       }
     }
 
-    // Extra guard so tapping input while keypad mode is active keeps phone keyboard closed
     quizAnswerInput.addEventListener("focus", () => {
       const q = currentQ();
       if (numpadEnabled && (!q || q.checkType !== "letter")) quizAnswerInput.blur();
@@ -2048,7 +2449,6 @@
         return shuffle(checkPool).slice(0, Math.min(count, checkPool.length)).map(makeNextPrimeQ);
       }
 
-      // Mixed across Prime/Not, Pick Prime, and Next Prime
       const out = [];
       const pPool = shuffle(primes);
       const usedCheck = new Set();
@@ -2470,7 +2870,6 @@
       nextBtn.textContent = isLast ? "See Results" : "Next →";
       nextBtn.style.display = "block";
 
-      // Auto-advance in ALL modes (tap Next/OK/Enter to skip the pause)
       const autoDelay = isCorrect ? 450 : (q.primeKind ? 1800 : 1300);
       if (session.autoNextId) clearTimeout(session.autoNextId);
       session.autoNextId = setTimeout(() => {
@@ -2667,6 +3066,241 @@
       if (key === "C") quizAnswerInput.value = "";
       else if (key === "DEL") quizAnswerInput.value = quizAnswerInput.value.slice(0, -1);
       else quizAnswerInput.value += key;
+    });
+
+    // --- MEMORY GAME ENGINE ---
+    function clearMemoryTimers() {
+      if (mem.timerId) { clearInterval(mem.timerId); mem.timerId = null; }
+      if (mem.hideTimer) { clearTimeout(mem.hideTimer); mem.hideTimer = null; }
+    }
+
+    function updateMemoryStats() {
+      document.getElementById("memScore").textContent = `Score: ${mem.score} / ${mem.totalPairs}`;
+      document.getElementById("memMoves").textContent = `Moves: ${mem.moves}`;
+    }
+
+    function layoutMemoryGrid() {
+      if (!mem.active) return;
+      const size = mem.size;
+      const zoom = MEM_ZOOM_STEPS[mem.zoomIdx];
+      const gap = size >= 16 ? (zoom.mult > 1 ? 2 : 1) : size >= 12 ? (zoom.mult > 1 ? 3 : 2) : 5;
+      const availW = Math.max(180, memBoardWrap.clientWidth - 6);
+      const availH = Math.max(180, memBoardWrap.clientHeight - 6);
+      const usable = Math.min(availW, availH);
+      const fitCell = Math.max(14, Math.floor((usable - gap * (size - 1)) / size));
+      const cell = zoom.mult === 1 ? fitCell : Math.max(28, Math.round(fitCell * zoom.mult));
+      const maxDigits = MEM_LEVELS[mem.levelKey].maxPool >= 100 ? 3 : 2;
+      const fontSize = Math.max(7, Math.min(24, Math.floor(cell * (maxDigits === 3 ? 0.36 : 0.44))));
+      const radius = cell >= 32 ? 7 : cell >= 20 ? 4 : 2;
+
+      memGrid.style.gridTemplateColumns = `repeat(${size}, ${cell}px)`;
+      memGrid.style.gridAutoRows = `${cell}px`;
+      memGrid.style.gap = `${gap}px`;
+      memGrid.style.fontSize = `${fontSize}px`;
+      memGrid.querySelectorAll(".mem-cell").forEach((el) => {
+        el.style.borderRadius = `${radius}px`;
+      });
+
+      document.getElementById("memZoomBtn").textContent = `Zoom: ${zoom.label}`;
+    }
+
+    function generateMemoryPairs(pairCount, maxPool) {
+      const pool = [];
+      for (let i = 1; i <= maxPool; i++) pool.push(i);
+      const chosen = shuffle(pool).slice(0, pairCount);
+      const deck = [];
+      for (const n of chosen) {
+        deck.push(n, n);
+      }
+      return shuffle(deck);
+    }
+
+    function hideMismatchedPair() {
+      if (mem.hideTimer) {
+        clearTimeout(mem.hideTimer);
+        mem.hideTimer = null;
+      }
+      if (mem.firstIdx !== null && !mem.tiles[mem.firstIdx].matched) {
+        const c1 = memGrid.children[mem.firstIdx];
+        c1.classList.remove("revealed", "wrong");
+        c1.textContent = "";
+      }
+      if (mem.secondIdx !== null && !mem.tiles[mem.secondIdx].matched) {
+        const c2 = memGrid.children[mem.secondIdx];
+        c2.classList.remove("revealed", "wrong");
+        c2.textContent = "";
+      }
+      mem.firstIdx = null;
+      mem.secondIdx = null;
+    }
+
+    function startMemoryGame(levelKey) {
+      clearMemoryTimers();
+      const lvl = MEM_LEVELS[levelKey];
+      const totalCells = lvl.size * lvl.size;
+      const totalPairs = totalCells / 2;
+      const deck = generateMemoryPairs(totalPairs, lvl.maxPool);
+
+      mem = {
+        levelKey,
+        size: lvl.size,
+        totalPairs,
+        tiles: deck.map((value) => ({ value, matched: false })),
+        firstIdx: null,
+        secondIdx: null,
+        score: 0,
+        moves: 0,
+        startTime: Date.now(),
+        timerId: null,
+        hideTimer: null,
+        zoomIdx: 0,
+        active: true
+      };
+
+      document.getElementById("memLevelTag").textContent = `${lvl.label} · ${lvl.size}×${lvl.size}`;
+      document.getElementById("memPick").textContent = "Tap any box to reveal a number";
+      document.getElementById("memWinBox").classList.remove("show");
+      memBoardWrap.style.display = "flex";
+      document.getElementById("memZoomBtn").style.display = "inline-block";
+      updateMemoryStats();
+      document.getElementById("memTimer").textContent = "00:00";
+
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < totalCells; i++) {
+        const btn = document.createElement("button");
+        btn.className = "mem-cell";
+        btn.type = "button";
+        btn.dataset.idx = i;
+        btn.setAttribute("aria-label", `Box ${i + 1}`);
+        frag.appendChild(btn);
+      }
+      memGrid.innerHTML = "";
+      memGrid.appendChild(frag);
+      memBoardWrap.scrollTop = 0;
+      memBoardWrap.scrollLeft = 0;
+
+      showScreen("memPlay");
+      requestAnimationFrame(() => layoutMemoryGrid());
+
+      mem.timerId = setInterval(() => {
+        if (!mem.active) return;
+        const sec = (Date.now() - mem.startTime) / 1000;
+        document.getElementById("memTimer").textContent = fmtClock(sec);
+      }, 250);
+    }
+
+    function finishMemoryGame() {
+      const elapsedSec = Math.max(1, Math.round((Date.now() - mem.startTime) / 1000));
+      clearMemoryTimers();
+      mem.active = false;
+      const lvl = MEM_LEVELS[mem.levelKey];
+      const efficiency = mem.moves > 0 ? Math.round((mem.totalPairs / mem.moves) * 100) : 0;
+
+      document.getElementById("memWinTitle").textContent = `${lvl.label} (${lvl.size}×${lvl.size}) Cleared!`;
+      document.getElementById("memWinScore").textContent = `${mem.score} / ${mem.totalPairs}`;
+      document.getElementById("memWinMoves").textContent = String(mem.moves);
+      document.getElementById("memWinTime").textContent = fmtClock(elapsedSec);
+      document.getElementById("memWinAcc").textContent = `${efficiency}%`;
+      document.getElementById("memPick").textContent = "All pairs matched!";
+      document.getElementById("memZoomBtn").style.display = "none";
+      memBoardWrap.style.display = "none";
+      document.getElementById("memWinBox").classList.add("show");
+      playTone(523, 0.12, "sine");
+      setTimeout(() => playTone(659, 0.12, "sine"), 120);
+      setTimeout(() => playTone(784, 0.22, "sine"), 240);
+    }
+
+    memGrid.addEventListener("click", (e) => {
+      if (!mem.active) return;
+      const cell = e.target.closest(".mem-cell");
+      if (!cell) return;
+      const idx = Number(cell.dataset.idx);
+      const tile = mem.tiles[idx];
+      if (!tile || tile.matched) return;
+
+      // If previous mismatch is still visible, hide immediately so tapping feels snappy
+      if (mem.hideTimer) {
+        hideMismatchedPair();
+      }
+
+      if (mem.firstIdx === idx) return;
+
+      cell.classList.add("revealed");
+      cell.textContent = String(tile.value);
+
+      if (mem.firstIdx === null) {
+        mem.firstIdx = idx;
+        document.getElementById("memPick").textContent = `1st Pick: ${tile.value}`;
+        playTone(520, 0.06, "sine");
+        return;
+      }
+
+      mem.secondIdx = idx;
+      mem.moves++;
+      const firstTile = mem.tiles[mem.firstIdx];
+      const firstCell = memGrid.children[mem.firstIdx];
+
+      if (firstTile.value === tile.value) {
+        firstTile.matched = true;
+        tile.matched = true;
+        firstCell.classList.remove("revealed");
+        cell.classList.remove("revealed");
+        firstCell.classList.add("matched");
+        cell.classList.add("matched");
+        firstCell.disabled = true;
+        cell.disabled = true;
+        mem.score++;
+        mem.firstIdx = null;
+        mem.secondIdx = null;
+        document.getElementById("memPick").textContent = `Match: ${tile.value}! (+1 point)`;
+        updateMemoryStats();
+        playTone(660, 0.11, "sine");
+
+        if (mem.score === mem.totalPairs) {
+          finishMemoryGame();
+        }
+      } else {
+        firstCell.classList.add("wrong");
+        cell.classList.add("wrong");
+        document.getElementById("memPick").textContent = `${firstTile.value} ≠ ${tile.value}`;
+        updateMemoryStats();
+        playTone(220, 0.13, "sawtooth");
+
+        mem.hideTimer = setTimeout(() => {
+          hideMismatchedPair();
+          if (mem.active) {
+            document.getElementById("memPick").textContent = "Tap any box to reveal a number";
+          }
+        }, 750);
+      }
+    });
+
+    document.querySelectorAll(".mem-level-btn").forEach((btn) => {
+      btn.addEventListener("click", () => startMemoryGame(btn.dataset.level));
+    });
+    document.getElementById("memMenuBackBtn").addEventListener("click", () => {
+      clearMemoryTimers();
+      mem.active = false;
+      showScreen("home");
+    });
+    document.getElementById("memBackLevelsBtn").addEventListener("click", () => {
+      clearMemoryTimers();
+      mem.active = false;
+      showScreen("gameMenu");
+    });
+    document.getElementById("memRestartBtn").addEventListener("click", () => startMemoryGame(mem.levelKey));
+    document.getElementById("memWinAgainBtn").addEventListener("click", () => startMemoryGame(mem.levelKey));
+    document.getElementById("memWinLevelsBtn").addEventListener("click", () => {
+      clearMemoryTimers();
+      mem.active = false;
+      showScreen("gameMenu");
+    });
+    document.getElementById("memZoomBtn").addEventListener("click", () => {
+      mem.zoomIdx = (mem.zoomIdx + 1) % MEM_ZOOM_STEPS.length;
+      layoutMemoryGrid();
+    });
+    window.addEventListener("resize", () => {
+      if (screens.memPlay.classList.contains("active")) layoutMemoryGrid();
     });
 
     // --- SERVICE WORKER ---
