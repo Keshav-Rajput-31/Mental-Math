@@ -127,8 +127,8 @@
       color: var(--muted);
       border: 1px solid var(--card-light);
       border-radius: 99px;
-      padding: 8px 13px;
-      font-size: 0.84rem;
+      padding: 7px 12px;
+      font-size: 0.83rem;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
@@ -328,7 +328,7 @@
     }
 
     .study-head h2 {
-      font-size: 1.12rem;
+      font-size: 1.08rem;
     }
 
     .study-grid {
@@ -497,7 +497,7 @@
       min-height: 24px;
       text-align: center;
       font-weight: 700;
-      font-size: 0.96rem;
+      font-size: 0.94rem;
       margin-bottom: 8px;
       flex-shrink: 0;
     }
@@ -635,6 +635,8 @@
         <button class="tab-btn" data-tab="tables">Tables</button>
         <button class="tab-btn" data-tab="sqcube">Sq / Cubes</button>
         <button class="tab-btn" data-tab="pctfrac">% ↔ Frac</button>
+        <button class="tab-btn" data-tab="alpha">A–Z Value</button>
+        <button class="tab-btn" data-tab="primes">Primes</button>
       </div>
 
       <!-- TAB 1: DAILY DRILL -->
@@ -660,6 +662,8 @@
             <button class="chip active" data-val="sq" id="drillSqChip">Squares (1–30)</button>
             <button class="chip active" data-val="cube" id="drillCubeChip">Cubes (1–15)</button>
             <button class="chip active" data-val="pct">% ↔ Fraction (MCQ)</button>
+            <button class="chip" data-val="alpha" id="drillAlphaChip">A–Z Value (Fwd)</button>
+            <button class="chip" data-val="prime" id="drillPrimeChip">Primes (1–100)</button>
           </div>
         </div>
 
@@ -809,6 +813,95 @@
           <button class="btn btn-secondary" id="startPfStudyBtn">View Study Chart (All 37)</button>
         </div>
       </div>
+
+      <!-- TAB 6: ALPHABETICAL PLACE VALUE -->
+      <div class="tab-panel" id="tab-alpha">
+        <div class="hint-box">
+          Recall <strong>Forward</strong> (A=1…Z=26), <strong>Reverse</strong> (Z=1…A=26), and <strong>Opposite pairs</strong> (A↔Z, B↔Y…). No repeats within a session.
+        </div>
+
+        <div class="section-gap">
+          <label class="field-label">Mode</label>
+          <div class="chips" id="alphaDirChips">
+            <button class="chip active" data-val="fwd">Forward (A=1)</button>
+            <button class="chip" data-val="rev">Reverse (Z=1)</button>
+            <button class="chip" data-val="opp">Opposite (A↔Z)</button>
+            <button class="chip" data-val="mixed">Mixed</button>
+          </div>
+        </div>
+
+        <div class="section-gap" id="alphaAskWrap">
+          <label class="field-label">Ask Direction</label>
+          <div class="chips" id="alphaAskChips">
+            <button class="chip active" data-val="let2num">Letter → #</button>
+            <button class="chip" data-val="num2let"># → Letter</button>
+            <button class="chip" data-val="mixed">Mixed</button>
+          </div>
+        </div>
+
+        <div class="section-gap">
+          <label class="field-label">Answer Format</label>
+          <div class="chips" id="alphaModeChips">
+            <button class="chip active" data-val="mcq">4-Option MCQ</button>
+            <button class="chip" data-val="type">Type Answer</button>
+          </div>
+        </div>
+
+        <div class="section-gap">
+          <label class="field-label">Questions</label>
+          <div class="chips" id="alphaCountChips">
+            <button class="chip active" data-val="26">All 26</button>
+            <button class="chip" data-val="10">10</button>
+            <button class="chip" data-val="20">20</button>
+          </div>
+        </div>
+
+        <div class="btn-stack">
+          <button class="btn btn-primary" id="startAlphaQuizBtn">Start A–Z Quiz (26 Questions)</button>
+          <button class="btn btn-secondary" id="startAlphaStudyBtn">View A–Z Chart</button>
+        </div>
+      </div>
+
+      <!-- TAB 7: PRIME NUMBERS -->
+      <div class="tab-panel" id="tab-primes">
+        <div class="section-gap">
+          <label class="field-label">Mode</label>
+          <div class="chips" id="primeModeChips">
+            <button class="chip active" data-val="check">Prime / Not</button>
+            <button class="chip" data-val="pick">Pick Prime</button>
+            <button class="chip" data-val="next">Next Prime</button>
+            <button class="chip" data-val="mixed">Mixed</button>
+          </div>
+        </div>
+
+        <div class="section-gap">
+          <label class="field-label">Range (focuses on tricky odd numbers & primes)</label>
+          <div class="chips" id="primePresetChips">
+            <button class="chip active" data-val="100">1 – 100</button>
+            <button class="chip" data-val="200">1 – 200</button>
+            <button class="chip" data-val="500">1 – 500</button>
+          </div>
+          <div class="range-row">
+            <input type="number" id="primeMinInput" inputmode="numeric" min="1" max="1000" value="1" placeholder="From" aria-label="Primes range start" />
+            <span class="range-sep">to</span>
+            <input type="number" id="primeMaxInput" inputmode="numeric" min="2" max="1000" value="100" placeholder="To" aria-label="Primes range end" />
+          </div>
+        </div>
+
+        <div class="section-gap">
+          <label class="field-label">Questions</label>
+          <div class="chips" id="primeCountChips">
+            <button class="chip active" data-val="10">10</button>
+            <button class="chip" data-val="20">20</button>
+            <button class="chip" data-val="30">30</button>
+          </div>
+        </div>
+
+        <div class="btn-stack">
+          <button class="btn btn-primary" id="startPrimeQuizBtn">Start Prime Quiz</button>
+          <button class="btn btn-secondary" id="startPrimeStudyBtn">View Prime List</button>
+        </div>
+      </div>
     </section>
 
     <!-- STUDY SCREEN -->
@@ -946,6 +1039,8 @@
       { frac: "1/25", n: 1, d: 25, pct: "4%",                pctVal: 4 }
     ];
 
+    const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+
     // --- APP STATE ---
     const config = {
       drillMinutes: 10,
@@ -962,7 +1057,15 @@
       scCubeMax: 15,
       pfDir: "pct2frac",
       pfMode: "mcq",
-      pfCount: 10
+      pfCount: 10,
+      alphaDir: "fwd",
+      alphaAsk: "let2num",
+      alphaMode: "mcq",
+      alphaCount: 26,
+      primeMode: "check",
+      primeMin: 1,
+      primeMax: 100,
+      primeCount: 10
     };
 
     let soundOn = true;
@@ -1014,10 +1117,27 @@
 
     function syncNumpadUI(q) {
       const toggleBtn = document.getElementById("quizNumpadToggleBtn");
+      const toggleWrap = document.getElementById("quizNumpadToggleWrap");
       if (!q || q.type === "mcq") {
         quizNumpad.classList.remove("show");
+        toggleWrap.style.display = "none";
         return;
       }
+      // Single-letter answers require the text keyboard instead of the numeric keypad
+      if (q.checkType === "letter") {
+        quizNumpad.classList.remove("show");
+        toggleWrap.style.display = "none";
+        quizAnswerInput.readOnly = false;
+        quizAnswerInput.setAttribute("inputmode", "text");
+        quizAnswerInput.setAttribute("autocapitalize", "characters");
+        quizAnswerInput.setAttribute("maxlength", "1");
+        quizAnswerInput.setAttribute("placeholder", "A–Z");
+        return;
+      }
+      quizAnswerInput.removeAttribute("maxlength");
+      quizAnswerInput.setAttribute("autocapitalize", "off");
+      quizAnswerInput.setAttribute("placeholder", "Answer");
+      toggleWrap.style.display = "block";
       toggleBtn.textContent = numpadEnabled ? "Hide On-Screen Keypad" : "Show On-Screen Keypad";
       if (numpadEnabled) {
         quizNumpad.classList.add("show");
@@ -1033,7 +1153,8 @@
 
     // Extra guard so tapping input while keypad mode is active keeps phone keyboard closed
     quizAnswerInput.addEventListener("focus", () => {
-      if (numpadEnabled) quizAnswerInput.blur();
+      const q = currentQ();
+      if (numpadEnabled && (!q || q.checkType !== "letter")) quizAnswerInput.blur();
     });
 
     // --- HELPERS ---
@@ -1052,6 +1173,46 @@
       const s = Math.max(0, Math.floor(totalSec));
       return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
     };
+
+    function isPrime(n) {
+      if (n < 2) return false;
+      if (n === 2 || n === 3) return true;
+      if (n % 2 === 0 || n % 3 === 0) return false;
+      for (let i = 5; i * i <= n; i += 6) {
+        if (n % i === 0 || n % (i + 2) === 0) return false;
+      }
+      return true;
+    }
+
+    function smallestFactor(n) {
+      if (n < 2) return null;
+      if (n % 2 === 0) return 2;
+      for (let i = 3; i * i <= n; i += 2) {
+        if (n % i === 0) return i;
+      }
+      return n;
+    }
+
+    function explainNumber(n) {
+      if (n < 2) return `${n} is neither prime nor composite`;
+      if (isPrime(n)) return `${n} is prime`;
+      const f = smallestFactor(n);
+      return `${n} = ${f} × ${n / f}`;
+    }
+
+    function getPrimesInRange(min, max) {
+      const res = [];
+      for (let n = Math.max(2, min); n <= max; n++) {
+        if (isPrime(n)) res.push(n);
+      }
+      return res;
+    }
+
+    function nextPrimeAfter(n) {
+      let c = Math.max(2, n + 1);
+      while (!isPrime(c)) c++;
+      return c;
+    }
 
     function playTone(freq, dur = 0.11, type = "sine") {
       if (!soundOn) return;
@@ -1130,6 +1291,85 @@
     bindSingleSelect("pfDirChips", (v) => (config.pfDir = v));
     bindSingleSelect("pfModeChips", (v) => (config.pfMode = v));
     bindSingleSelect("pfCountChips", (v) => (config.pfCount = Number(v)));
+
+    // --- ALPHABETICAL PLACE VALUE UI ---
+    const ALPHA_DIR_LABELS = { fwd: "Fwd", rev: "Rev", opp: "Opp", mixed: "Mixed" };
+    function syncAlphaUI() {
+      document.getElementById("alphaAskWrap").style.display = config.alphaDir === "opp" ? "none" : "block";
+      document.getElementById("startAlphaQuizBtn").textContent =
+        `Start A–Z Quiz (${config.alphaCount} Questions)`;
+      document.getElementById("drillAlphaChip").textContent =
+        `A–Z Value (${ALPHA_DIR_LABELS[config.alphaDir]})`;
+    }
+    bindSingleSelect("alphaDirChips", (v) => { config.alphaDir = v; syncAlphaUI(); });
+    bindSingleSelect("alphaAskChips", (v) => (config.alphaAsk = v));
+    bindSingleSelect("alphaModeChips", (v) => (config.alphaMode = v));
+    bindSingleSelect("alphaCountChips", (v) => { config.alphaCount = Number(v); syncAlphaUI(); });
+    syncAlphaUI();
+
+    // --- PRIMES UI ---
+    const primeMinInput = document.getElementById("primeMinInput");
+    const primeMaxInput = document.getElementById("primeMaxInput");
+    function updatePrimeLabels() {
+      document.getElementById("drillPrimeChip").textContent =
+        `Primes (${config.primeMin}–${config.primeMax})`;
+    }
+    function syncPrimeUI() {
+      primeMinInput.value = config.primeMin;
+      primeMaxInput.value = config.primeMax;
+      document.querySelectorAll("#primePresetChips .chip").forEach((c) => {
+        c.classList.toggle("active", config.primeMin === 1 && Number(c.dataset.val) === config.primeMax);
+      });
+      updatePrimeLabels();
+    }
+    function normalizePrimeInputs() {
+      let a = parseInt(primeMinInput.value, 10);
+      let b = parseInt(primeMaxInput.value, 10);
+      if (isNaN(a) || a < 1) a = 1;
+      if (isNaN(b) || b < 2) b = 100;
+      a = Math.min(a, 1000);
+      b = Math.min(b, 1000);
+      if (a > b) [a, b] = [b, a];
+      if (a === b) {
+        if (b < 1000) b = Math.min(1000, a + 1);
+        else a = b - 1;
+      }
+      config.primeMin = a;
+      config.primeMax = b;
+      syncPrimeUI();
+    }
+    primeMinInput.addEventListener("input", () => {
+      const a = parseInt(primeMinInput.value, 10);
+      const b = parseInt(primeMaxInput.value, 10);
+      if (isNaN(a) || isNaN(b) || a < 1 || b < 2 || a > 1000 || b > 1000 || a === b) return;
+      config.primeMin = Math.min(a, b);
+      config.primeMax = Math.max(a, b);
+      document.querySelectorAll("#primePresetChips .chip").forEach((c) => {
+        c.classList.toggle("active", config.primeMin === 1 && Number(c.dataset.val) === config.primeMax);
+      });
+      updatePrimeLabels();
+    });
+    primeMaxInput.addEventListener("input", () => {
+      const a = parseInt(primeMinInput.value, 10);
+      const b = parseInt(primeMaxInput.value, 10);
+      if (isNaN(a) || isNaN(b) || a < 1 || b < 2 || a > 1000 || b > 1000 || a === b) return;
+      config.primeMin = Math.min(a, b);
+      config.primeMax = Math.max(a, b);
+      document.querySelectorAll("#primePresetChips .chip").forEach((c) => {
+        c.classList.toggle("active", config.primeMin === 1 && Number(c.dataset.val) === config.primeMax);
+      });
+      updatePrimeLabels();
+    });
+    primeMinInput.addEventListener("blur", normalizePrimeInputs);
+    primeMaxInput.addEventListener("blur", normalizePrimeInputs);
+    bindSingleSelect("primeModeChips", (v) => (config.primeMode = v));
+    bindSingleSelect("primePresetChips", (v) => {
+      config.primeMin = 1;
+      config.primeMax = Number(v);
+      syncPrimeUI();
+    });
+    bindSingleSelect("primeCountChips", (v) => (config.primeCount = Number(v)));
+    syncPrimeUI();
 
     // --- SQUARES & CUBES CUSTOM RANGE SYNC ---
     const scSqMinInput = document.getElementById("scSqMinInput");
@@ -1362,11 +1602,220 @@
       };
     }
 
+    function makeAlphaQ(letter, dir, askDir, mode) {
+      const pos = letter.charCodeAt(0) - 64;
+      const rev = 27 - pos;
+      const opp = ALPHA[26 - pos];
+      const d = dir === "mixed" ? pick(["fwd", "rev", "opp"]) : dir;
+
+      if (d === "opp") {
+        const dist = shuffle(ALPHA.filter((ch) => ch !== opp && ch !== letter)).slice(0, 3);
+        return {
+          badge: "A–Z OPPOSITE",
+          prompt: `${letter} ↔ ?`,
+          sub: mode === "type" ? "Type opposite letter (A–Z)" : "Pick the opposite letter",
+          reviewLabel: `Opp of ${letter}`,
+          answerDisplay: opp,
+          answerLetter: opp,
+          checkType: "letter",
+          type: mode === "mcq" ? "mcq" : "input",
+          options: shuffle([opp, ...dist]),
+          inputMode: "text"
+        };
+      }
+
+      const isFwd = d === "fwd";
+      const val = isFwd ? pos : rev;
+      const effAsk = askDir === "mixed" ? pick(["let2num", "num2let"]) : askDir;
+      const badge = isFwd ? "A–Z FORWARD (A=1)" : "A–Z REVERSE (Z=1)";
+
+      if (effAsk === "let2num") {
+        const pool = [];
+        for (let k = Math.max(1, val - 5); k <= Math.min(26, val + 5); k++) {
+          if (k !== val) pool.push(k);
+        }
+        const dist = shuffle(pool).slice(0, 3).map(String);
+        return {
+          badge,
+          prompt: `${letter} = ?`,
+          sub: isFwd ? "Forward place value (A=1…Z=26)" : "Reverse place value (Z=1…A=26)",
+          reviewLabel: `${letter} (${isFwd ? "Fwd" : "Rev"})`,
+          answerDisplay: String(val),
+          answerNum: val,
+          checkType: "number",
+          type: mode === "mcq" ? "mcq" : "input",
+          options: shuffle([String(val), ...dist]),
+          inputMode: "numeric"
+        };
+      } else {
+        const tIdx = pos - 1;
+        const pool = [];
+        for (let i = Math.max(0, tIdx - 5); i <= Math.min(25, tIdx + 5); i++) {
+          if (i !== tIdx) pool.push(ALPHA[i]);
+        }
+        const dist = shuffle(pool).slice(0, 3);
+        return {
+          badge,
+          prompt: `${val} = ?`,
+          sub: isFwd ? "Which letter? (A=1…Z=26)" : "Which letter? (Z=1…A=26)",
+          reviewLabel: `${val} (${isFwd ? "Fwd" : "Rev"})`,
+          answerDisplay: letter,
+          answerLetter: letter,
+          checkType: "letter",
+          type: mode === "mcq" ? "mcq" : "input",
+          options: shuffle([letter, ...dist]),
+          inputMode: "text"
+        };
+      }
+    }
+
+    function makePrimeCheckQ(n) {
+      const p = isPrime(n);
+      return {
+        badge: "PRIME CHECK",
+        prompt: String(n),
+        sub: "Is this a prime number?",
+        reviewLabel: `Is ${n} prime?`,
+        answerDisplay: p ? "Prime" : "Not Prime",
+        note: p ? "" : explainNumber(n),
+        primeKind: "check",
+        type: "mcq",
+        options: ["Prime", "Not Prime"]
+      };
+    }
+
+    function makePrimePickQ(targetPrime, lo, hi, trickyComps, allComps) {
+      const nearTricky = trickyComps.filter((c) => Math.abs(c - targetPrime) <= 30 && c !== targetPrime);
+      const dist = [];
+      for (const pool of [shuffle(nearTricky), shuffle(trickyComps), shuffle(allComps)]) {
+        for (const c of pool) {
+          if (dist.length >= 3) break;
+          if (!dist.includes(c) && c !== targetPrime) dist.push(c);
+        }
+        if (dist.length >= 3) break;
+      }
+      let extra = Math.max(4, hi + 1);
+      while (dist.length < 3) {
+        if (!isPrime(extra) && extra !== targetPrime && !dist.includes(extra)) dist.push(extra);
+        extra++;
+      }
+      const sortedOpts = [targetPrime, ...dist].sort((a, b) => a - b).join(", ");
+      return {
+        badge: "PICK THE PRIME",
+        prompt: "Which is prime?",
+        sub: `Range ${lo}–${hi}`,
+        reviewLabel: `Prime in [${sortedOpts}]`,
+        answerDisplay: String(targetPrime),
+        primeKind: "pick",
+        type: "mcq",
+        options: shuffle([String(targetPrime), ...dist.map(String)])
+      };
+    }
+
+    function makeNextPrimeQ(n) {
+      const ans = nextPrimeAfter(n);
+      return {
+        badge: "NEXT PRIME",
+        prompt: `Next prime after ${n}?`,
+        sub: `Smallest prime greater than ${n}`,
+        reviewLabel: `Next prime after ${n}`,
+        answerDisplay: String(ans),
+        answerNum: ans,
+        checkType: "number",
+        type: "input",
+        inputMode: "numeric"
+      };
+    }
+
+    function buildPrimePoolInfo(lo, hi) {
+      const primes = getPrimesInRange(lo, hi);
+      const trickyComps = [];
+      const allComps = [];
+      const checkCandidates = [];
+      const fallbackCheck = [];
+      for (let n = lo; n <= hi; n++) {
+        fallbackCheck.push(n);
+        if (n >= 4 && !isPrime(n)) {
+          allComps.push(n);
+          if (n % 2 !== 0 && n % 5 !== 0) trickyComps.push(n);
+        }
+        if (n === 1 || n === 2 || (n >= 3 && n % 2 !== 0 && (n === 5 || n % 5 !== 0))) {
+          checkCandidates.push(n);
+        }
+      }
+      const checkPool = checkCandidates.length >= 4 ? checkCandidates : fallbackCheck;
+      return { primes, trickyComps, allComps, checkPool };
+    }
+
+    function buildPrimeQuestions(mode, lo, hi, count) {
+      const { primes, trickyComps, allComps, checkPool } = buildPrimePoolInfo(lo, hi);
+
+      const buildCheckList = (k) => {
+        const pPool = shuffle(primes);
+        const cPool = shuffle(checkPool.filter((n) => !isPrime(n)));
+        const wantPrimes = Math.min(pPool.length, Math.round(k * 0.5));
+        const chosen = [...pPool.slice(0, wantPrimes), ...cPool.slice(0, k - wantPrimes)];
+        if (chosen.length < k) {
+          const rest = shuffle(checkPool.filter((n) => !chosen.includes(n)));
+          chosen.push(...rest.slice(0, k - chosen.length));
+        }
+        return shuffle(chosen).slice(0, Math.min(k, checkPool.length)).map(makePrimeCheckQ);
+      };
+
+      if (mode === "check") return buildCheckList(count);
+      if (mode === "pick") {
+        if (primes.length === 0) return buildCheckList(count);
+        return shuffle(primes).slice(0, Math.min(count, primes.length))
+          .map((p) => makePrimePickQ(p, lo, hi, trickyComps, allComps));
+      }
+      if (mode === "next") {
+        return shuffle(checkPool).slice(0, Math.min(count, checkPool.length)).map(makeNextPrimeQ);
+      }
+
+      // Mixed across Prime/Not, Pick Prime, and Next Prime
+      const out = [];
+      const pPool = shuffle(primes);
+      const usedCheck = new Set();
+      const usedNext = new Set();
+      let pIdx = 0;
+      const types = ["check", "pick", "next"];
+      for (let i = 0; i < count; i++) {
+        let t = types[i % 3];
+        if (t === "pick" && pIdx >= pPool.length) t = "check";
+        if (t === "check") {
+          const avail = shuffle(checkPool.filter((n) => !usedCheck.has(n)));
+          const n = avail.length > 0 ? avail[0] : pick(checkPool);
+          usedCheck.add(n);
+          out.push(makePrimeCheckQ(n));
+        } else if (t === "pick") {
+          out.push(makePrimePickQ(pPool[pIdx++], lo, hi, trickyComps, allComps));
+        } else {
+          const avail = shuffle(checkPool.filter((n) => !usedNext.has(n)));
+          const n = avail.length > 0 ? avail[0] : pick(checkPool);
+          usedNext.add(n);
+          out.push(makeNextPrimeQ(n));
+        }
+      }
+      return shuffle(out);
+    }
+
     function makeSprintQuestion() {
       const cat = pick([...config.drillCats]);
       if (cat === "arith") return makeArithQ([...config.arithOps], config.arithDiff);
       if (cat === "sq") return makeSquareQ(rand(config.scSqMin, config.scSqMax));
       if (cat === "cube") return makeCubeQ(rand(config.scCubeMin, config.scCubeMax));
+      if (cat === "alpha") return makeAlphaQ(pick(ALPHA), config.alphaDir, config.alphaAsk, "mcq");
+      if (cat === "prime") {
+        const { primes, trickyComps, allComps, checkPool } = buildPrimePoolInfo(config.primeMin, config.primeMax);
+        if (primes.length > 0 && Math.random() < 0.5) {
+          return makePrimePickQ(pick(primes), config.primeMin, config.primeMax, trickyComps, allComps);
+        }
+        if (primes.length > 0 && Math.random() < 0.5) {
+          return makePrimeCheckQ(pick(primes));
+        }
+        const compPool = trickyComps.length > 0 ? trickyComps : allComps;
+        return makePrimeCheckQ(compPool.length > 0 ? pick(compPool) : pick(checkPool));
+      }
       const dir = Math.random() < 0.5 ? "pct2frac" : "frac2pct";
       return makePctFracQ(pick(PCT_FRAC_DATA), dir, "mcq");
     }
@@ -1491,6 +1940,35 @@
       openStudy("% ↔ Fraction (37 Pairs)", rows, () => document.getElementById("startPfQuizBtn").click());
     });
 
+    document.getElementById("startAlphaQuizBtn").addEventListener("click", () => {
+      const letters = shuffle(ALPHA).slice(0, config.alphaCount);
+      const qs = letters.map((ch) => makeAlphaQ(ch, config.alphaDir, config.alphaAsk, config.alphaMode));
+      startQuizSession(qs, () => document.getElementById("startAlphaQuizBtn").click());
+    });
+
+    document.getElementById("startAlphaStudyBtn").addEventListener("click", () => {
+      const rows = ALPHA.map((ch, idx) => ({
+        left: `${ch} ↔ ${ALPHA[25 - idx]}`,
+        right: `${idx + 1} | ${26 - idx}`
+      }));
+      openStudy("A–Z (Fwd | Rev)", rows, () => document.getElementById("startAlphaQuizBtn").click());
+    });
+
+    document.getElementById("startPrimeQuizBtn").addEventListener("click", () => {
+      normalizePrimeInputs();
+      const qs = buildPrimeQuestions(config.primeMode, config.primeMin, config.primeMax, config.primeCount);
+      startQuizSession(qs, () => document.getElementById("startPrimeQuizBtn").click());
+    });
+
+    document.getElementById("startPrimeStudyBtn").addEventListener("click", () => {
+      normalizePrimeInputs();
+      const primes = getPrimesInRange(config.primeMin, config.primeMax);
+      const rows = primes.length > 0
+        ? primes.map((p, idx) => ({ left: `#${idx + 1}`, right: String(p) }))
+        : [{ left: "No primes", right: "in range" }];
+      openStudy(`Primes (${config.primeMin}–${config.primeMax}): ${primes.length}`, rows, () => document.getElementById("startPrimeQuizBtn").click());
+    });
+
     // --- QUIZ & SPRINT ENGINE ---
     function clearTimers() {
       if (session.timerId) { clearInterval(session.timerId); session.timerId = null; }
@@ -1600,11 +2078,9 @@
 
       const inputArea = document.getElementById("quizInputArea");
       const mcqArea = document.getElementById("quizMcqArea");
-      const numpadToggle = document.getElementById("quizNumpadToggleWrap");
 
       if (q.type === "mcq") {
         inputArea.style.display = "none";
-        numpadToggle.style.display = "none";
         syncNumpadUI(q);
         mcqArea.classList.add("show");
         mcqArea.innerHTML = "";
@@ -1618,12 +2094,11 @@
       } else {
         mcqArea.classList.remove("show");
         inputArea.style.display = "flex";
-        numpadToggle.style.display = "block";
         quizAnswerInput.value = "";
         quizAnswerInput.disabled = false;
         document.getElementById("quizSubmitBtn").disabled = false;
         syncNumpadUI(q);
-        if (!numpadEnabled) {
+        if (!numpadEnabled || q.checkType === "letter") {
           setTimeout(() => quizAnswerInput.focus(), 40);
         }
       }
@@ -1637,6 +2112,12 @@
         const val = Number(s);
         if (isNaN(val)) return false;
         return val === q.answerNum;
+      }
+
+      if (q.checkType === "letter") {
+        const ch = s.toUpperCase();
+        if (!/^[A-Z]$/.test(ch)) return false;
+        return ch === q.answerLetter;
       }
 
       if (q.checkType === "fraction") {
@@ -1680,7 +2161,14 @@
         playTone(660, 0.11, "sine");
       } else {
         session.streak = 0;
-        fb.textContent = `Wrong — Answer: ${q.answerDisplay}`;
+        if (q.primeKind === "check" && q.note) {
+          fb.textContent = `Wrong — ${q.answerDisplay} (${q.note})`;
+        } else if (q.primeKind === "pick") {
+          const pickedNum = parseInt(userAnsText, 10);
+          fb.textContent = `Wrong — ${q.answerDisplay} is prime (${explainNumber(pickedNum)})`;
+        } else {
+          fb.textContent = `Wrong — Answer: ${q.answerDisplay}`;
+        }
         fb.className = "feedback wrong";
         playTone(220, 0.18, "sawtooth");
       }
@@ -1695,7 +2183,7 @@
       nextBtn.style.display = "block";
 
       // Auto-advance in ALL modes (tap Next/OK/Enter to skip the pause)
-      const autoDelay = isCorrect ? 450 : 1300;
+      const autoDelay = isCorrect ? 450 : (q.primeKind ? 1800 : 1300);
       if (session.autoNextId) clearTimeout(session.autoNextId);
       session.autoNextId = setTimeout(() => {
         session.autoNextId = null;
@@ -1706,11 +2194,13 @@
     function handleTypedSubmit() {
       if (session.paused) return;
       if (session.awaitingNext) { advanceQuestion(); return; }
-      const res = evaluateTypedAnswer(quizAnswerInput.value, currentQ());
+      const q = currentQ();
+      const res = evaluateTypedAnswer(quizAnswerInput.value, q);
       if (res === null) return;
       quizAnswerInput.disabled = true;
       document.getElementById("quizSubmitBtn").disabled = true;
-      recordAnswer(res, quizAnswerInput.value.trim());
+      const cleaned = q.checkType === "letter" ? quizAnswerInput.value.trim().toUpperCase() : quizAnswerInput.value.trim();
+      recordAnswer(res, cleaned);
     }
 
     function handleMcqAnswer(choice, btn) {
@@ -1775,10 +2265,18 @@
         div.className = `review-item ${r.isCorrect ? "correct" : "wrong"}`;
 
         const left = document.createElement("span");
-        left.textContent = `${r.q.prompt.replace(" = ?", "")} = `;
+        const labelText = r.q.reviewLabel || r.q.prompt.replace(" = ?", "");
+        left.textContent = `${labelText} → `;
         const strong = document.createElement("strong");
         strong.textContent = r.q.answerDisplay;
         left.appendChild(strong);
+        if (r.q.primeKind === "check" && r.q.note) {
+          const noteSpan = document.createElement("span");
+          noteSpan.style.color = "var(--muted)";
+          noteSpan.style.fontSize = "0.78rem";
+          noteSpan.textContent = ` (${r.q.note})`;
+          left.appendChild(noteSpan);
+        }
 
         const right = document.createElement("span");
         right.className = r.isCorrect ? "badge-ok" : "badge-err";
