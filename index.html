@@ -250,6 +250,20 @@
       font-size: 0.9rem;
     }
 
+    .preview-pill {
+      margin-top: 10px;
+      background: var(--card);
+      border: 1px solid var(--card-light);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .preview-pill strong {
+      color: var(--text);
+    }
+
     .btn {
       width: 100%;
       padding: 12px 16px;
@@ -632,6 +646,7 @@
       <div class="tabs" id="mainTabs">
         <button class="tab-btn active" data-tab="drill">10-Min Drill</button>
         <button class="tab-btn" data-tab="arith">Arithmetic</button>
+        <button class="tab-btn" data-tab="mul">Custom ×</button>
         <button class="tab-btn" data-tab="tables">Tables</button>
         <button class="tab-btn" data-tab="sqcube">Sq / Cubes</button>
         <button class="tab-btn" data-tab="pctfrac">% ↔ Frac</button>
@@ -659,6 +674,7 @@
           <label class="field-label">Include Topics (select 1 or more)</label>
           <div class="chips" id="drillCatChips">
             <button class="chip active" data-val="arith">Arithmetic (+ − × ÷)</button>
+            <button class="chip" data-val="mul" id="drillMulChip">Custom × (2D×1D)</button>
             <button class="chip active" data-val="sq" id="drillSqChip">Squares (1–30)</button>
             <button class="chip active" data-val="cube" id="drillCubeChip">Cubes (1–15)</button>
             <button class="chip active" data-val="pct">% ↔ Fraction (MCQ)</button>
@@ -703,7 +719,78 @@
         <button class="btn btn-primary" id="startArithBtn">Start Arithmetic Practice</button>
       </div>
 
-      <!-- TAB 3: TABLES -->
+      <!-- TAB 3: CUSTOM MULTIPLY -->
+      <div class="tab-panel" id="tab-mul">
+        <div class="section-gap">
+          <label class="field-label">Mode</label>
+          <div class="chips" id="mulModeChips">
+            <button class="chip active" data-val="digits">Digits (D × D)</button>
+            <button class="chip" data-val="fixed">Custom #</button>
+            <button class="chip" data-val="mirror">Mirror (AB × BA)</button>
+          </div>
+        </div>
+
+        <!-- Digits sub-panel -->
+        <div class="section-gap" id="mulDigitsWrap">
+          <label class="field-label">Left side digits</label>
+          <div class="chips" id="mulLeftDigitsChips">
+            <button class="chip" data-val="1">1-Digit</button>
+            <button class="chip active" data-val="2">2-Digit</button>
+            <button class="chip" data-val="3">3-Digit</button>
+            <button class="chip" data-val="4">4-Digit</button>
+          </div>
+          <label class="field-label" style="margin-top:12px;">Right side digits</label>
+          <div class="chips" id="mulRightDigitsChips">
+            <button class="chip active" data-val="1">1-Digit</button>
+            <button class="chip" data-val="2">2-Digit</button>
+            <button class="chip" data-val="3">3-Digit</button>
+            <button class="chip" data-val="4">4-Digit</button>
+          </div>
+          <div class="preview-pill" id="mulDigitsPreview">Example: <strong>85 × 3</strong>, <strong>96 × 4</strong></div>
+        </div>
+
+        <!-- Custom Fixed # sub-panel -->
+        <div class="section-gap" id="mulFixedWrap" style="display:none;">
+          <label class="field-label" for="mulFixedInput">Custom number(s) — comma separated</label>
+          <input type="text" id="mulFixedInput" inputmode="text" value="11, 22, 25" placeholder="e.g. 11, 22, 25" autocomplete="off" spellcheck="false" />
+          <label class="field-label" style="margin-top:10px;">Quick toggle</label>
+          <div class="chips" id="mulFixedQuickChips"></div>
+          <label class="field-label" style="margin-top:12px;">Other side digits</label>
+          <div class="chips" id="mulFixedOtherDigitsChips">
+            <button class="chip" data-val="1">1-Digit</button>
+            <button class="chip active" data-val="2">2-Digit</button>
+            <button class="chip" data-val="3">3-Digit</button>
+            <button class="chip" data-val="4">4-Digit</button>
+          </div>
+        </div>
+
+        <!-- Mirror sub-panel -->
+        <div class="section-gap" id="mulMirrorWrap" style="display:none;">
+          <label class="field-label">Mirror number length</label>
+          <div class="chips" id="mulMirrorDigitsChips">
+            <button class="chip active" data-val="2">2-Digit (52 × 25)</button>
+            <button class="chip" data-val="3">3-Digit (241 × 142)</button>
+            <button class="chip" data-val="mixed">Mixed</button>
+          </div>
+          <div class="hint-box" style="margin-top:10px; margin-bottom:0;">
+            Reverses digits like <strong>52 × 25</strong> or <strong>67 × 76</strong>. Skips trailing zeros and palindromes (like 22 × 22).
+          </div>
+        </div>
+
+        <div class="section-gap">
+          <label class="field-label">Questions</label>
+          <div class="chips" id="mulCountChips">
+            <button class="chip active" data-val="10">10</button>
+            <button class="chip" data-val="20">20</button>
+            <button class="chip" data-val="30">30</button>
+            <button class="chip" data-val="50">50</button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="startMulQuizBtn">Start Digits Quiz (10 Questions)</button>
+      </div>
+
+      <!-- TAB 4: TABLES -->
       <div class="tab-panel" id="tab-tables">
         <div class="section-gap">
           <label class="field-label" for="tableInput">Enter table number (1 – 999)</label>
@@ -729,7 +816,7 @@
         </div>
       </div>
 
-      <!-- TAB 4: SQUARES & CUBES -->
+      <!-- TAB 5: SQUARES & CUBES -->
       <div class="tab-panel" id="tab-sqcube">
         <div class="section-gap">
           <label class="field-label">Mode</label>
@@ -776,7 +863,7 @@
         </div>
       </div>
 
-      <!-- TAB 5: PERCENTAGE <-> FRACTION -->
+      <!-- TAB 6: PERCENTAGE <-> FRACTION -->
       <div class="tab-panel" id="tab-pctfrac">
         <div class="hint-box">
           Includes 37 high-frequency fraction ↔ percentage pairs (1/2 to 1/25 + key multiples). In Type mode, fractions like <strong>3/8</strong> and decimals like <strong>33.33</strong> or <strong>14.28</strong> are accepted.
@@ -814,7 +901,7 @@
         </div>
       </div>
 
-      <!-- TAB 6: ALPHABETICAL PLACE VALUE -->
+      <!-- TAB 7: ALPHABETICAL PLACE VALUE -->
       <div class="tab-panel" id="tab-alpha">
         <div class="hint-box">
           Recall <strong>Forward</strong> (A=1…Z=26), <strong>Reverse</strong> (Z=1…A=26), and <strong>Opposite pairs</strong> (A↔Z, B↔Y…). No repeats within a session.
@@ -862,7 +949,7 @@
         </div>
       </div>
 
-      <!-- TAB 7: PRIME NUMBERS -->
+      <!-- TAB 8: PRIME NUMBERS -->
       <div class="tab-panel" id="tab-primes">
         <div class="section-gap">
           <label class="field-label">Mode</label>
@@ -1040,6 +1127,7 @@
     ];
 
     const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+    const MUL_FIXED_PRESETS = [11, 12, 15, 22, 25, 37, 99, 125];
 
     // --- APP STATE ---
     const config = {
@@ -1048,6 +1136,13 @@
       arithOps: new Set(["+", "-", "*", "/"]),
       arithDiff: "medium",
       arithCount: 10,
+      mulMode: "digits",
+      mulLeftDigits: 2,
+      mulRightDigits: 1,
+      mulFixedNums: [11, 22, 25],
+      mulFixedOtherDigits: 2,
+      mulMirrorDigits: "2",
+      mulCount: 10,
       tableNum: 12,
       tableMax: 10,
       scType: "sq",
@@ -1174,6 +1269,40 @@
       return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
     };
 
+    function randNDigits(d) {
+      if (d === 1) return rand(2, 9);
+      const min = Math.pow(10, d - 1);
+      const max = Math.pow(10, d) - 1;
+      let n = rand(min, max);
+      if (n % 10 === 0) n += rand(1, 9);
+      if (n > max) n = max;
+      return n;
+    }
+
+    function parseFixedNums(raw) {
+      const parts = String(raw || "").split(/[\s,;]+/).filter(Boolean);
+      const out = [];
+      for (const p of parts) {
+        if (!/^\d+$/.test(p)) continue;
+        const n = parseInt(p, 10);
+        if (n >= 1 && n <= 99999 && !out.includes(n)) out.push(n);
+      }
+      return out;
+    }
+
+    function makeMirrorPair(d) {
+      const effD = d === "mixed" ? (Math.random() < 0.7 ? 2 : 3) : Number(d);
+      const min = Math.pow(10, effD - 1);
+      const max = Math.pow(10, effD) - 1;
+      for (let tries = 0; tries < 200; tries++) {
+        const a = rand(min, max);
+        if (a % 10 === 0) continue;
+        const b = Number(String(a).split("").reverse().join(""));
+        if (a !== b) return [a, b];
+      }
+      return effD === 3 ? [241, 142] : [52, 25];
+    }
+
     function isPrime(n) {
       if (n < 2) return false;
       if (n === 2 || n === 3) return true;
@@ -1292,6 +1421,113 @@
     bindSingleSelect("pfModeChips", (v) => (config.pfMode = v));
     bindSingleSelect("pfCountChips", (v) => (config.pfCount = Number(v)));
 
+    // --- CUSTOM MULTIPLY UI ---
+    const mulFixedInput = document.getElementById("mulFixedInput");
+    const mulFixedQuickChips = document.getElementById("mulFixedQuickChips");
+
+    function getValidFixedNums() {
+      const parsed = parseFixedNums(mulFixedInput.value);
+      if (parsed.length > 0) {
+        config.mulFixedNums = parsed;
+      } else if (config.mulFixedNums.length === 0) {
+        config.mulFixedNums = [11];
+      }
+      return config.mulFixedNums;
+    }
+
+    function syncMulFixedChips(nums) {
+      const set = new Set(nums);
+      mulFixedQuickChips.querySelectorAll(".chip").forEach((c) => {
+        c.classList.toggle("active", set.has(Number(c.textContent)));
+      });
+    }
+
+    function updateMulPreview() {
+      const prev = document.getElementById("mulDigitsPreview");
+      const a1 = randNDigits(config.mulLeftDigits);
+      const b1 = randNDigits(config.mulRightDigits);
+      let a2 = randNDigits(config.mulLeftDigits);
+      let b2 = randNDigits(config.mulRightDigits);
+      if (a2 === a1 && b2 === b1) a2 = randNDigits(config.mulLeftDigits);
+      prev.textContent = "Example: ";
+      const s1 = document.createElement("strong");
+      s1.textContent = `${a1} × ${b1}`;
+      const s2 = document.createElement("strong");
+      s2.textContent = `${a2} × ${b2}`;
+      prev.appendChild(s1);
+      prev.appendChild(document.createTextNode(", "));
+      prev.appendChild(s2);
+    }
+
+    function syncMulUI() {
+      const m = config.mulMode;
+      document.getElementById("mulDigitsWrap").style.display = m === "digits" ? "block" : "none";
+      document.getElementById("mulFixedWrap").style.display = m === "fixed" ? "block" : "none";
+      document.getElementById("mulMirrorWrap").style.display = m === "mirror" ? "block" : "none";
+
+      const startBtn = document.getElementById("startMulQuizBtn");
+      const drillChip = document.getElementById("drillMulChip");
+
+      if (m === "digits") {
+        startBtn.textContent = `Start Digits Quiz (${config.mulCount} Questions)`;
+        drillChip.textContent = `Custom × (${config.mulLeftDigits}D×${config.mulRightDigits}D)`;
+        updateMulPreview();
+      } else if (m === "fixed") {
+        const nums = parseFixedNums(mulFixedInput.value);
+        const list = nums.length > 0 ? nums : config.mulFixedNums;
+        const label = list.length <= 3 ? list.join(",") : `${list.slice(0, 2).join(",")}…`;
+        startBtn.textContent = `Start Custom # Quiz (${config.mulCount} Questions)`;
+        drillChip.textContent = `Custom × (${label})`;
+      } else {
+        const mirrorLabel = config.mulMirrorDigits === "mixed" ? "2/3D" : `${config.mulMirrorDigits}D`;
+        startBtn.textContent = `Start Mirror Quiz (${config.mulCount} Questions)`;
+        drillChip.textContent = `Mirror × (${mirrorLabel})`;
+      }
+    }
+
+    MUL_FIXED_PRESETS.forEach((num) => {
+      const btn = document.createElement("button");
+      btn.className = "chip small" + (config.mulFixedNums.includes(num) ? " active" : "");
+      btn.textContent = num;
+      btn.addEventListener("click", () => {
+        const nums = parseFixedNums(mulFixedInput.value);
+        const idx = nums.indexOf(num);
+        if (idx >= 0) {
+          if (nums.length === 1) return;
+          nums.splice(idx, 1);
+        } else {
+          nums.push(num);
+        }
+        config.mulFixedNums = nums;
+        mulFixedInput.value = nums.join(", ");
+        syncMulFixedChips(nums);
+        syncMulUI();
+      });
+      mulFixedQuickChips.appendChild(btn);
+    });
+
+    mulFixedInput.addEventListener("input", () => {
+      const nums = parseFixedNums(mulFixedInput.value);
+      if (nums.length > 0) config.mulFixedNums = nums;
+      syncMulFixedChips(nums);
+      syncMulUI();
+    });
+
+    mulFixedInput.addEventListener("blur", () => {
+      const nums = getValidFixedNums();
+      mulFixedInput.value = nums.join(", ");
+      syncMulFixedChips(nums);
+      syncMulUI();
+    });
+
+    bindSingleSelect("mulModeChips", (v) => { config.mulMode = v; syncMulUI(); });
+    bindSingleSelect("mulLeftDigitsChips", (v) => { config.mulLeftDigits = Number(v); syncMulUI(); });
+    bindSingleSelect("mulRightDigitsChips", (v) => { config.mulRightDigits = Number(v); syncMulUI(); });
+    bindSingleSelect("mulFixedOtherDigitsChips", (v) => { config.mulFixedOtherDigits = Number(v); syncMulUI(); });
+    bindSingleSelect("mulMirrorDigitsChips", (v) => { config.mulMirrorDigits = v; syncMulUI(); });
+    bindSingleSelect("mulCountChips", (v) => { config.mulCount = Number(v); syncMulUI(); });
+    syncMulUI();
+
     // --- ALPHABETICAL PLACE VALUE UI ---
     const ALPHA_DIR_LABELS = { fwd: "Fwd", rev: "Rev", opp: "Opp", mixed: "Mixed" };
     function syncAlphaUI() {
@@ -1338,7 +1574,7 @@
       config.primeMax = b;
       syncPrimeUI();
     }
-    primeMinInput.addEventListener("input", () => {
+    function onPrimeRangeInput() {
       const a = parseInt(primeMinInput.value, 10);
       const b = parseInt(primeMaxInput.value, 10);
       if (isNaN(a) || isNaN(b) || a < 1 || b < 2 || a > 1000 || b > 1000 || a === b) return;
@@ -1348,18 +1584,9 @@
         c.classList.toggle("active", config.primeMin === 1 && Number(c.dataset.val) === config.primeMax);
       });
       updatePrimeLabels();
-    });
-    primeMaxInput.addEventListener("input", () => {
-      const a = parseInt(primeMinInput.value, 10);
-      const b = parseInt(primeMaxInput.value, 10);
-      if (isNaN(a) || isNaN(b) || a < 1 || b < 2 || a > 1000 || b > 1000 || a === b) return;
-      config.primeMin = Math.min(a, b);
-      config.primeMax = Math.max(a, b);
-      document.querySelectorAll("#primePresetChips .chip").forEach((c) => {
-        c.classList.toggle("active", config.primeMin === 1 && Number(c.dataset.val) === config.primeMax);
-      });
-      updatePrimeLabels();
-    });
+    }
+    primeMinInput.addEventListener("input", onPrimeRangeInput);
+    primeMaxInput.addEventListener("input", onPrimeRangeInput);
     primeMinInput.addEventListener("blur", normalizePrimeInputs);
     primeMaxInput.addEventListener("blur", normalizePrimeInputs);
     bindSingleSelect("primeModeChips", (v) => (config.primeMode = v));
@@ -1537,6 +1764,55 @@
         type: "input",
         inputMode: "numeric"
       };
+    }
+
+    function buildMulQuestions(count) {
+      const qs = [];
+      const seen = new Set();
+      const isMirror = config.mulMode === "mirror";
+      const isFixed = config.mulMode === "fixed";
+      const fixedPool = isFixed ? getValidFixedNums() : [];
+
+      for (let i = 0; i < count; i++) {
+        let a, b, badge;
+        for (let tries = 0; tries < 80; tries++) {
+          if (config.mulMode === "digits") {
+            a = randNDigits(config.mulLeftDigits);
+            b = randNDigits(config.mulRightDigits);
+            badge = `${config.mulLeftDigits}D × ${config.mulRightDigits}D`;
+          } else if (isFixed) {
+            a = randNDigits(config.mulFixedOtherDigits);
+            b = pick(fixedPool);
+            badge = `CUSTOM × ${b}`;
+          } else {
+            [a, b] = makeMirrorPair(config.mulMirrorDigits);
+            badge = "MIRROR ×";
+          }
+          const key = isMirror
+            ? `${Math.min(a, b)}x${Math.max(a, b)}`
+            : `${a}x${b}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            break;
+          }
+          if (tries === 79) {
+            seen.clear();
+            seen.add(key);
+          }
+        }
+        const ans = a * b;
+        qs.push({
+          badge,
+          prompt: `${a} × ${b} = ?`,
+          sub: "",
+          answerDisplay: String(ans),
+          checkType: "number",
+          answerNum: ans,
+          type: "input",
+          inputMode: "numeric"
+        });
+      }
+      return qs;
     }
 
     function makeTableQ(t, m) {
@@ -1802,6 +2078,7 @@
     function makeSprintQuestion() {
       const cat = pick([...config.drillCats]);
       if (cat === "arith") return makeArithQ([...config.arithOps], config.arithDiff);
+      if (cat === "mul") return buildMulQuestions(1)[0];
       if (cat === "sq") return makeSquareQ(rand(config.scSqMin, config.scSqMax));
       if (cat === "cube") return makeCubeQ(rand(config.scCubeMin, config.scCubeMax));
       if (cat === "alpha") return makeAlphaQ(pick(ALPHA), config.alphaDir, config.alphaAsk, "mcq");
@@ -1865,6 +2142,17 @@
     document.getElementById("startArithBtn").addEventListener("click", () => {
       const qs = Array.from({ length: config.arithCount }, () => makeArithQ([...config.arithOps], config.arithDiff));
       startQuizSession(qs, () => document.getElementById("startArithBtn").click());
+    });
+
+    document.getElementById("startMulQuizBtn").addEventListener("click", () => {
+      if (config.mulMode === "fixed") {
+        const nums = getValidFixedNums();
+        mulFixedInput.value = nums.join(", ");
+        syncMulFixedChips(nums);
+        syncMulUI();
+      }
+      const qs = buildMulQuestions(config.mulCount);
+      startQuizSession(qs, () => document.getElementById("startMulQuizBtn").click());
     });
 
     function launchTableQuiz(t) {
