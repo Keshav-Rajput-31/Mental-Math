@@ -793,6 +793,12 @@
       text-overflow: ellipsis;
     }
 
+    .mem-pick.preview-mode {
+      border-color: var(--warning);
+      color: #fde68a;
+      cursor: pointer;
+    }
+
     .mem-board-wrap {
       flex: 1;
       min-height: 0;
@@ -824,6 +830,7 @@
       overflow: hidden;
     }
 
+    .mem-cell.preview,
     .mem-cell.revealed {
       background: #2563eb;
       border-color: #60a5fa;
@@ -1342,13 +1349,13 @@
     <section id="gameMenuScreen" class="screen">
       <div class="mem-menu-head">
         <h2>Memory Game</h2>
-        <p>Find matching number pairs hidden in random boxes. Each match scores <strong>+1 point</strong> and grays out both boxes.</p>
+        <p>All numbers flash for <strong>4 seconds</strong> first — memorize their positions, then match the pairs. Each match scores <strong>+1 point</strong> and grays out both boxes.</p>
       </div>
 
       <div class="mem-levels">
         <button class="mem-level-btn easy" data-level="low">
           <div>
-            <div class="mem-level-title">Easy (Low)</div>
+            <div class="mem-level-title">Easy</div>
             <div class="mem-level-sub">36 boxes · 18 random pairs</div>
           </div>
           <span class="mem-level-badge">6 × 6</span>
@@ -1364,7 +1371,7 @@
 
         <button class="mem-level-btn hard" data-level="high">
           <div>
-            <div class="mem-level-title">Hard (High)</div>
+            <div class="mem-level-title">Hard</div>
             <div class="mem-level-sub">256 boxes · 128 random pairs</div>
           </div>
           <span class="mem-level-badge">16 × 16</span>
@@ -1480,6 +1487,7 @@
     const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
     const MUL_FIXED_PRESETS = [11, 12, 15, 22, 25, 37, 99, 125];
 
+    const MEM_PREVIEW_MS = 4000;
     const MEM_LEVELS = {
       low:    { key: "low",    label: "Easy",   size: 6,  maxPool: 99 },
       medium: { key: "medium", label: "Medium", size: 12, maxPool: 99 },
@@ -1570,6 +1578,9 @@
       moves: 0,
       startTime: 0,
       timerId: null,
+      previewTimer: null,
+      previewEnd: 0,
+      previewing: false,
       hideTimer: null,
       zoomIdx: 0,
       active: false
@@ -1590,6 +1601,7 @@
     const quizAnswerInput = document.getElementById("quizAnswerInput");
     const memGrid = document.getElementById("memGrid");
     const memBoardWrap = document.getElementById("memBoardWrap");
+    const memPickEl = document.getElementById("memPick");
 
     const showScreen = (name) => {
       Object.values(screens).forEach((s) => s.classList.remove("active"));
@@ -3071,7 +3083,10 @@
     // --- MEMORY GAME ENGINE ---
     function clearMemoryTimers() {
       if (mem.timerId) { clearInterval(mem.timerId); mem.timerId = null; }
+      if (mem.previewTimer) { clearInterval(mem.previewTimer); mem.previewTimer = null; }
       if (mem.hideTimer) { clearTimeout(mem.hideTimer); mem.hideTimer = null; }
+      mem.previewing = false;
+      memPickEl.classList.remove("preview-mode");
     }
 
     function updateMemoryStats() {
@@ -3115,6 +3130,30 @@
       return shuffle(deck);
     }
 
+    function endMemoryPreview() {
+      if (!mem.active || !mem.previewing) return;
+      if (mem.previewTimer) {
+        clearInterval(mem.previewTimer);
+        mem.previewTimer = null;
+      }
+      mem.previewing = false;
+      memPickEl.classList.remove("preview-mode");
+      memPickEl.textContent = "Tap any box to reveal a number";
+
+      const cells = memGrid.children;
+      for (let i = 0; i < cells.length; i++) {
+        cells[i].classList.remove("preview");
+        cells[i].textContent = "";
+      }
+
+      mem.startTime = Date.now();
+      mem.timerId = setInterval(() => {
+        if (!mem.active || mem.previewing) return;
+        const sec = (Date.now() - mem.startTime) / 1000;
+        document.getElementById("memTimer").textContent = fmtClock(sec);
+      }, 250);
+    }
+
     function hideMismatchedPair() {
       if (mem.hideTimer) {
         clearTimeout(mem.hideTimer);
@@ -3150,27 +3189,31 @@
         secondIdx: null,
         score: 0,
         moves: 0,
-        startTime: Date.now(),
+        startTime: 0,
         timerId: null,
+        previewTimer: null,
+        previewEnd: Date.now() + MEM_PREVIEW_MS,
+        previewing: true,
         hideTimer: null,
         zoomIdx: 0,
         active: true
       };
 
       document.getElementById("memLevelTag").textContent = `${lvl.label} · ${lvl.size}×${lvl.size}`;
-      document.getElementById("memPick").textContent = "Tap any box to reveal a number";
       document.getElementById("memWinBox").classList.remove("show");
       memBoardWrap.style.display = "flex";
       document.getElementById("memZoomBtn").style.display = "inline-block";
       updateMemoryStats();
       document.getElementById("memTimer").textContent = "00:00";
 
+      // Show all numbers face-up during the 4-second memorize phase
       const frag = document.createDocumentFragment();
       for (let i = 0; i < totalCells; i++) {
         const btn = document.createElement("button");
-        btn.className = "mem-cell";
+        btn.className = "mem-cell preview";
         btn.type = "button";
         btn.dataset.idx = i;
+        btn.textContent = String(deck[i]);
         btn.setAttribute("aria-label", `Box ${i + 1}`);
         frag.appendChild(btn);
       }
@@ -3179,14 +3222,26 @@
       memBoardWrap.scrollTop = 0;
       memBoardWrap.scrollLeft = 0;
 
+      let lastSecLeft = Math.ceil(MEM_PREVIEW_MS / 1000);
+      memPickEl.classList.add("preview-mode");
+      memPickEl.textContent = `Memorize! Hiding in ${lastSecLeft}s (tap to start)`;
+
       showScreen("memPlay");
       requestAnimationFrame(() => layoutMemoryGrid());
 
-      mem.timerId = setInterval(() => {
-        if (!mem.active) return;
-        const sec = (Date.now() - mem.startTime) / 1000;
-        document.getElementById("memTimer").textContent = fmtClock(sec);
-      }, 250);
+      mem.previewTimer = setInterval(() => {
+        if (!mem.active || !mem.previewing) return;
+        const remainingMs = mem.previewEnd - Date.now();
+        if (remainingMs <= 0) {
+          endMemoryPreview();
+          return;
+        }
+        const secLeft = Math.ceil(remainingMs / 1000);
+        if (secLeft !== lastSecLeft) {
+          lastSecLeft = secLeft;
+          memPickEl.textContent = `Memorize! Hiding in ${secLeft}s (tap to start)`;
+        }
+      }, 100);
     }
 
     function finishMemoryGame() {
@@ -3201,7 +3256,7 @@
       document.getElementById("memWinMoves").textContent = String(mem.moves);
       document.getElementById("memWinTime").textContent = fmtClock(elapsedSec);
       document.getElementById("memWinAcc").textContent = `${efficiency}%`;
-      document.getElementById("memPick").textContent = "All pairs matched!";
+      memPickEl.textContent = "All pairs matched!";
       document.getElementById("memZoomBtn").style.display = "none";
       memBoardWrap.style.display = "none";
       document.getElementById("memWinBox").classList.add("show");
@@ -3210,15 +3265,18 @@
       setTimeout(() => playTone(784, 0.22, "sine"), 240);
     }
 
+    memPickEl.addEventListener("click", () => {
+      if (mem.active && mem.previewing) endMemoryPreview();
+    });
+
     memGrid.addEventListener("click", (e) => {
-      if (!mem.active) return;
+      if (!mem.active || mem.previewing) return;
       const cell = e.target.closest(".mem-cell");
       if (!cell) return;
       const idx = Number(cell.dataset.idx);
       const tile = mem.tiles[idx];
       if (!tile || tile.matched) return;
 
-      // If previous mismatch is still visible, hide immediately so tapping feels snappy
       if (mem.hideTimer) {
         hideMismatchedPair();
       }
@@ -3230,7 +3288,7 @@
 
       if (mem.firstIdx === null) {
         mem.firstIdx = idx;
-        document.getElementById("memPick").textContent = `1st Pick: ${tile.value}`;
+        memPickEl.textContent = `1st Pick: ${tile.value}`;
         playTone(520, 0.06, "sine");
         return;
       }
@@ -3252,7 +3310,7 @@
         mem.score++;
         mem.firstIdx = null;
         mem.secondIdx = null;
-        document.getElementById("memPick").textContent = `Match: ${tile.value}! (+1 point)`;
+        memPickEl.textContent = `Match: ${tile.value}! (+1 point)`;
         updateMemoryStats();
         playTone(660, 0.11, "sine");
 
@@ -3262,14 +3320,14 @@
       } else {
         firstCell.classList.add("wrong");
         cell.classList.add("wrong");
-        document.getElementById("memPick").textContent = `${firstTile.value} ≠ ${tile.value}`;
+        memPickEl.textContent = `${firstTile.value} ≠ ${tile.value}`;
         updateMemoryStats();
         playTone(220, 0.13, "sawtooth");
 
         mem.hideTimer = setTimeout(() => {
           hideMismatchedPair();
           if (mem.active) {
-            document.getElementById("memPick").textContent = "Tap any box to reveal a number";
+            memPickEl.textContent = "Tap any box to reveal a number";
           }
         }, 750);
       }
