@@ -19,6 +19,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
 
   <style>
+    
     html, body {
       height: 100%;
       height: 100dvh;
@@ -181,6 +182,24 @@
     @media (min-width: 1024px) {
       .opt-card { background: rgba(30, 41, 59, 0.72); border: 1px solid rgba(51, 65, 85, 0.9); border-radius: 16px; padding: 20px; }
     }
+
+    /* --- Automatic Practice & Section Timer --- */
+    .timer-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.25);
+      flex-shrink: 0;
+    }
+    .timer-dot.paused {
+      background: #f59e0b;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+    }
+    .timer-modal { display: none; }
+    .timer-modal.show { display: flex; }
+
+    
   </style>
 </head>
 <body class="bg-slate-900 text-slate-50">
@@ -195,6 +214,13 @@
         <button id="headerGameBtn" class="game-btn bg-blue-500 hover:bg-blue-600 text-white rounded-lg px-3 py-1.5 text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer">Game</button>
         <button id="soundToggle" class="bg-slate-700 hover:bg-slate-600 text-slate-100 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer">Sound: ON</button>
       </div>
+
+      <button id="sessionTimerBtn" type="button" title="View practice time breakdown" aria-label="View practice time breakdown"
+          class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 rounded-lg px-2 sm:px-2.5 py-1.5 text-xs sm:text-sm font-bold tabular-nums whitespace-nowrap cursor-pointer">
+          <span id="timerDot" class="timer-dot"></span>
+          <span id="sessionTimerText">00:00</span>
+        </button>
+      
     </header>
 
     <!-- HOME SCREEN -->
@@ -2037,6 +2063,299 @@
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
     }
+  </script>
+
+  <!-- PRACTICE TIMER BREAKDOWN MODAL -->
+  <div id="timerModal" class="timer-modal fixed inset-0 z-50 bg-black/70 items-center justify-center p-4">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl p-4 sm:p-5 shadow-2xl max-h-[85dvh] flex flex-col">
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-700">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-50">Practice Time</h3>
+          <p id="tmStatusText" class="text-xs font-semibold text-green-400">Running · auto-pauses in background</p>
+        </div>
+        <button id="tmCloseBtn" type="button" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer">Close</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 my-3.5 shrink-0">
+        <div class="bg-slate-800 border border-slate-700 rounded-xl p-3 text-center">
+          <div id="tmSessionTotal" class="text-xl font-extrabold text-blue-400 tabular-nums">00:00</div>
+          <div class="text-xs text-slate-400 mt-0.5">This Session</div>
+        </div>
+        <div class="bg-slate-800 border border-slate-700 rounded-xl p-3 text-center">
+          <div id="tmTodayTotal" class="text-xl font-extrabold text-emerald-400 tabular-nums">00:00</div>
+          <div class="text-xs text-slate-400 mt-0.5">Today Total</div>
+        </div>
+      </div>
+
+      <div class="text-xs font-semibold text-slate-400 mb-2 shrink-0">By Section (Session / Today)</div>
+      <div id="tmSectionList" class="flex-1 min-h-0 overflow-y-auto flex flex-col gap-2 pr-0.5"></div>
+
+      <div class="grid grid-cols-2 gap-2 pt-3 mt-3 border-t border-slate-700 shrink-0">
+        <button id="tmResetSessionBtn" type="button" class="btn btn-secondary !py-2.5 !text-sm">Reset Session</button>
+        <button id="tmResetTodayBtn" type="button" class="btn btn-danger !py-2.5 !text-sm">Reset Today</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTOMATIC SESSION & SECTION TIMER -->
+  <script>
+    (function () {
+      const STORAGE_KEY = "mm_practice_time_v1";
+      const SECTION_ORDER = ["drill", "arith", "mul", "tables", "sqcube", "pctfrac", "alpha", "primes", "game"];
+      const SECTION_LABELS = {
+        drill: "10-Min Drill",
+        arith: "Arithmetic",
+        mul: "Custom ×",
+        tables: "Tables",
+        sqcube: "Sq / Cubes",
+        pctfrac: "% ↔ Frac",
+        alpha: "A–Z Value",
+        primes: "Primes",
+        game: "Memory Game"
+      };
+
+      const emptySections = () => {
+        const obj = {};
+        for (const k of SECTION_ORDER) obj[k] = 0;
+        return obj;
+      };
+
+      const todayKey = () => {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      };
+
+      const fmtDur = (ms) => {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+        return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      };
+
+      function loadDaily() {
+        const today = todayKey();
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          if (parsed && parsed.date === today && typeof parsed.totalMs === "number") {
+            return {
+              date: today,
+              totalMs: parsed.totalMs,
+              sections: Object.assign(emptySections(), parsed.sections || {})
+            };
+          }
+        } catch (_) {}
+        return { date: today, totalMs: 0, sections: emptySections() };
+      }
+
+      function saveDaily() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(daily));
+        } catch (_) {}
+      }
+
+      let daily = loadDaily();
+      let sessionTotalMs = 0;
+      let sessionSections = emptySections();
+      let isRunning = document.visibilityState === "visible";
+      let lastTick = Date.now();
+      let lastSave = Date.now();
+
+      const timerBtn = document.getElementById("sessionTimerBtn");
+      const timerDot = document.getElementById("timerDot");
+      const timerText = document.getElementById("sessionTimerText");
+      const modal = document.getElementById("timerModal");
+      const statusText = document.getElementById("tmStatusText");
+      const sessionTotalEl = document.getElementById("tmSessionTotal");
+      const todayTotalEl = document.getElementById("tmTodayTotal");
+      const sectionListEl = document.getElementById("tmSectionList");
+      const resetSessionBtn = document.getElementById("tmResetSessionBtn");
+      const resetTodayBtn = document.getElementById("tmResetTodayBtn");
+
+      function rollDayIfNeeded() {
+        const today = todayKey();
+        if (daily.date !== today) {
+          daily = { date: today, totalMs: 0, sections: emptySections() };
+          saveDaily();
+        }
+      }
+
+      function getActiveSectionKey() {
+        const gameMenu = document.getElementById("gameMenuScreen");
+        const memPlay = document.getElementById("memPlayScreen");
+        if ((gameMenu && gameMenu.classList.contains("active")) ||
+            (memPlay && memPlay.classList.contains("active"))) {
+          return "game";
+        }
+        const quizScreen = document.getElementById("quizScreen");
+        const pauseBtn = document.getElementById("quizPauseBtn");
+        if (quizScreen && quizScreen.classList.contains("active") &&
+            pauseBtn && pauseBtn.style.display !== "none") {
+          return "drill";
+        }
+        const activeTab = document.querySelector("#mainTabs .tab-btn.active");
+        const key = activeTab ? activeTab.dataset.tab : "drill";
+        return SECTION_LABELS[key] ? key : "drill";
+      }
+
+      function renderModalBreakdown() {
+        const activeKey = getActiveSectionKey();
+        statusText.textContent = isRunning
+          ? `Running · ${SECTION_LABELS[activeKey]}`
+          : "Paused · app in background";
+        statusText.className = isRunning
+          ? "text-xs font-semibold text-green-400"
+          : "text-xs font-semibold text-amber-400";
+
+        sessionTotalEl.textContent = fmtDur(sessionTotalMs);
+        todayTotalEl.textContent = fmtDur(daily.totalMs);
+
+        const frag = document.createDocumentFragment();
+        for (const key of SECTION_ORDER) {
+          const sMs = sessionSections[key] || 0;
+          const dMs = daily.sections[key] || 0;
+          const pct = daily.totalMs > 0 ? Math.min(100, Math.round((dMs / daily.totalMs) * 100)) : 0;
+
+          const row = document.createElement("div");
+          row.className = "bg-slate-800 border rounded-xl p-2.5 " +
+            (key === activeKey ? "border-blue-500/70" : "border-slate-700");
+
+          const top = document.createElement("div");
+          top.className = "flex items-center justify-between gap-2 text-xs sm:text-sm font-semibold";
+
+          const left = document.createElement("span");
+          left.className = "text-slate-100 flex items-center gap-1.5";
+          left.textContent = SECTION_LABELS[key];
+          if (key === activeKey) {
+            const badge = document.createElement("span");
+            badge.className = "text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300";
+            badge.textContent = "ACTIVE";
+            left.appendChild(badge);
+          }
+
+          const right = document.createElement("span");
+          right.className = "tabular-nums text-slate-300";
+          right.textContent = `${fmtDur(sMs)} / ${fmtDur(dMs)}`;
+
+          top.appendChild(left);
+          top.appendChild(right);
+
+          const barBg = document.createElement("div");
+          barBg.className = "w-full h-1.5 bg-slate-900 rounded-full overflow-hidden mt-2";
+          const barFill = document.createElement("div");
+          barFill.className = "h-full bg-blue-500";
+          barFill.style.width = `${pct}%`;
+          barBg.appendChild(barFill);
+
+          row.appendChild(top);
+          row.appendChild(barBg);
+          frag.appendChild(row);
+        }
+
+        sectionListEl.innerHTML = "";
+        sectionListEl.appendChild(frag);
+      }
+
+      function render() {
+        timerText.textContent = fmtDur(sessionTotalMs);
+        timerDot.classList.toggle("paused", !isRunning);
+        if (modal.classList.contains("show")) renderModalBreakdown();
+      }
+
+      function tick() {
+        rollDayIfNeeded();
+        const now = Date.now();
+        const delta = now - lastTick;
+        lastTick = now;
+        if (isRunning && delta > 0 && delta < 3000) {
+          const key = getActiveSectionKey();
+          sessionTotalMs += delta;
+          sessionSections[key] = (sessionSections[key] || 0) + delta;
+          daily.totalMs += delta;
+          daily.sections[key] = (daily.sections[key] || 0) + delta;
+          if (now - lastSave >= 5000) {
+            saveDaily();
+            lastSave = now;
+          }
+        }
+        render();
+      }
+
+      function pause() {
+        tick();
+        isRunning = false;
+        saveDaily();
+        render();
+      }
+
+      function resume() {
+        if (document.visibilityState !== "visible") return;
+        rollDayIfNeeded();
+        isRunning = true;
+        lastTick = Date.now();
+        render();
+      }
+
+      // Pause automatically when switching apps/tabs, locking phone, or unfocusing window
+      document.addEventListener("visibilitychange", () => (document.hidden ? pause() : resume()));
+      window.addEventListener("pagehide", pause);
+      window.addEventListener("pageshow", () => { if (!document.hidden) resume(); });
+      window.addEventListener("blur", pause);
+      window.addEventListener("focus", () => { if (!document.hidden) resume(); });
+
+      // Modal open/close
+      timerBtn.addEventListener("click", () => {
+        tick();
+        modal.classList.add("show");
+        renderModalBreakdown();
+      });
+      document.getElementById("tmCloseBtn").addEventListener("click", () => modal.classList.remove("show"));
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) modal.classList.remove("show");
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modal.classList.contains("show")) modal.classList.remove("show");
+      });
+
+      // 2-tap confirm reset buttons (avoids native confirm() firing window blur)
+      function bindTwoTapReset(btn, defaultLabel, onConfirm) {
+        let armTimer = null;
+        btn.addEventListener("click", () => {
+          if (armTimer) {
+            clearTimeout(armTimer);
+            armTimer = null;
+            btn.textContent = defaultLabel;
+            onConfirm();
+            return;
+          }
+          btn.textContent = "Tap again to confirm";
+          armTimer = setTimeout(() => {
+            armTimer = null;
+            btn.textContent = defaultLabel;
+          }, 3000);
+        });
+      }
+
+      bindTwoTapReset(resetSessionBtn, "Reset Session", () => {
+        sessionTotalMs = 0;
+        sessionSections = emptySections();
+        lastTick = Date.now();
+        render();
+      });
+
+      bindTwoTapReset(resetTodayBtn, "Reset Today", () => {
+        daily = { date: todayKey(), totalMs: 0, sections: emptySections() };
+        saveDaily();
+        sessionTotalMs = 0;
+        sessionSections = emptySections();
+        lastTick = Date.now();
+        render();
+      });
+
+      render();
+      setInterval(tick, 500);
+    })();
   </script>
 </body>
 </html>
