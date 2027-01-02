@@ -15,897 +15,192 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-light: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --success: #22c55e;
-      --danger: #ef4444;
-      --warning: #f59e0b;
-      --radius: 14px;
-    }
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+  <style>
+    html, body {
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: #0f172a;
+      color: #f8fafc;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
 
-    button {
-      touch-action: manipulation;
-    }
+    button { touch-action: manipulation; }
 
-    html,
-    body {
-      height: 100%;
-      height: 100dvh;
-      min-height: 0;
-      margin: 0;
-      padding: 0;
-      overflow: hidden;
-      overscroll-behavior: none;
-      background: var(--bg);
-      color: var(--text);
-    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { scrollbar-width: none; }
 
-    .app {
-      width: 100%;
-      max-width: 100%;
-      height: 100%;
-      min-height: 0;
-      background: var(--bg);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+    .safe-app {
       padding: max(12px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
     }
-
-    .app.game-play-pad {
-      padding-left: 8px;
-      padding-right: 8px;
+    .safe-app.game-play-pad { padding-left: 8px; padding-right: 8px; }
+    @media (min-width: 1024px) {
+      .safe-app, .safe-app.game-play-pad { padding: 0; }
     }
 
-    header,
-    .tabs,
-    .study-head,
-    .quiz-meta,
-    .progress-bar,
-    .stats-grid,
-    .btn-stack,
-    .btn-row,
-    .mem-top-bar,
-    .mem-stats,
-    .mem-pick {
-      flex-shrink: 0;
+    /* Stateful visibility toggles */
+    .screen { display: none; }
+    .screen.active { display: flex; flex: 1; min-height: 0; flex-direction: column; overflow: hidden; }
+    @media (min-width: 1024px) {
+      #homeScreen.screen.active, #memPlayScreen.screen.active { flex-direction: row; }
     }
 
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--card-light);
-    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: flex; flex: 1; min-height: 0; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; }
 
-    header h1 {
-      font-size: 1.24rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      white-space: nowrap;
-    }
-
-    header h1 span {
-      color: var(--primary);
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .game-btn {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 6px 11px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .game-btn.in-game {
-      background: var(--card-light);
-      color: var(--text);
-    }
-
-    .sound-btn {
-      background: var(--card-light);
-      color: var(--text);
-      border: none;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      margin-bottom: 12px;
-      scrollbar-width: none;
-    }
-
-    .tabs::-webkit-scrollbar {
-      display: none;
-    }
-
+    /* Tabs & Chips */
     .tab-btn {
-      flex: 1 0 auto;
-      background: var(--card);
-      color: var(--muted);
-      border: 1px solid var(--card-light);
-      border-radius: 99px;
-      padding: 7px 12px;
-      font-size: 0.83rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
+      background: #1e293b; color: #94a3b8; border: 1px solid #334155;
+      border-radius: 9999px; padding: 7px 12px; font-size: 0.83rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: background 0.12s, color 0.12s;
     }
-
-    .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
-    .screen {
-      display: none;
-    }
-
-    .screen.active {
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .tab-panel {
-      display: none;
-    }
-
-    .tab-panel.active {
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-    }
-
-    #quizScreen.active {
-      overflow-y: auto;
-      overscroll-behavior: contain;
-    }
-
-    label.field-label {
-      display: block;
-      font-size: 0.84rem;
-      color: var(--muted);
-      margin-bottom: 8px;
-      font-weight: 500;
-    }
-
-    .section-gap {
-      margin-bottom: 14px;
-    }
-
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+    .tab-btn:hover { background: #293548; color: #e2e8f0; }
+    .tab-btn.active { background: #3b82f6; color: #fff; border-color: #3b82f6; }
+    @media (min-width: 1024px) {
+      .tab-btn { width: 100%; text-align: left; border-radius: 12px; padding: 10px 14px; border-color: transparent; background: transparent; }
+      .tab-btn:hover { background: #1e293b; }
+      .tab-btn.active { background: #2563eb; border-color: #3b82f6; }
     }
 
     .chip {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--card-light);
-      border-radius: 10px;
-      padding: 8px 13px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      user-select: none;
+      background: #1e293b; color: #f8fafc; border: 1px solid #334155;
+      border-radius: 10px; padding: 8px 13px; font-size: 0.88rem; font-weight: 600;
+      cursor: pointer; user-select: none; transition: background 0.12s, border-color 0.12s;
+    }
+    .chip:hover { border-color: #475569; }
+    .chip.small { padding: 6px 11px; font-size: 0.84rem; }
+    .chip.active { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+    @media (min-width: 1024px) {
+      .chip:not(.active) { background: #0f172a; }
     }
 
-    .chip.small {
-      padding: 6px 11px;
-      font-size: 0.84rem;
+    /* Inputs */
+    .app-input {
+      width: 100%; padding: 11px 14px; font-size: 1.15rem; font-weight: 700;
+      border-radius: 10px; border: 2px solid #334155; background: #1e293b; color: #f8fafc; outline: none;
     }
-
-    .chip.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
+    .app-input:focus { border-color: #3b82f6; }
+    @media (min-width: 1024px) {
+      .opt-card .app-input { background: #0f172a; }
     }
+    #quizAnswerInput[readonly] { cursor: default; }
 
-    input[type="number"],
-    input[type="text"] {
-      width: 100%;
-      padding: 12px 14px;
-      font-size: 1.15rem;
-      font-weight: 700;
-      border-radius: 10px;
-      border: 2px solid var(--card-light);
-      background: var(--card);
-      color: var(--text);
-      outline: none;
-    }
-
-    input:focus {
-      border-color: var(--primary);
-    }
-
-    #quizAnswerInput[readonly] {
-      cursor: default;
-    }
-
-    .range-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    .range-row input {
-      min-width: 0;
-      text-align: center;
-    }
-
-    .range-sep {
-      color: var(--muted);
-      font-weight: 700;
-      font-size: 0.9rem;
-    }
-
-    .preview-pill {
-      margin-top: 10px;
-      background: var(--card);
-      border: 1px solid var(--card-light);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
-
-    .preview-pill strong {
-      color: var(--text);
-    }
-
+    /* Buttons */
     .btn {
-      width: 100%;
-      padding: 12px 16px;
-      border: none;
-      border-radius: 10px;
-      font-size: 0.98rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.08s ease;
+      width: 100%; padding: 12px 16px; border: none; border-radius: 10px;
+      font-size: 0.96rem; font-weight: 700; cursor: pointer; transition: transform 0.08s, background 0.12s;
     }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: #3b82f6; color: #fff; }
+    .btn-primary:hover { background: #2563eb; }
+    .btn-secondary { background: #334155; color: #f8fafc; }
+    .btn-secondary:hover { background: #475569; }
+    .btn-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.3); }
 
-    .btn:active {
-      transform: scale(0.98);
-    }
+    .game-btn.in-game { background: #334155; color: #f8fafc; }
 
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-    }
-
-    .btn-secondary {
-      background: var(--card-light);
-      color: var(--text);
-    }
-
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.2);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.4);
-    }
-
-    .btn-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 6px;
-    }
-
-    .btn-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .tab-panel > .btn {
-      margin-top: auto;
-      flex-shrink: 0;
-    }
-
-    .tab-panel > .btn-stack,
-    #studyScreen > .btn-stack,
-    #resultsScreen > .btn-stack,
-    #gameMenuScreen > .btn-stack,
-    #quizScreen > .btn-row {
-      margin-top: auto;
-      padding-top: 12px;
-    }
-
-    .hint-box {
-      background: var(--card);
-      border: 1px solid var(--card-light);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 14px;
-      line-height: 1.45;
-    }
-
-    /* Study Mode */
-    .study-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .study-head h2 {
-      font-size: 1.08rem;
-    }
-
-    .study-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      align-content: start;
-      padding-right: 2px;
-    }
-
+    /* Study Rows */
     .study-row {
-      background: var(--card);
-      padding: 10px 11px;
-      border-radius: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      user-select: none;
-      border: 1px solid transparent;
+      background: #1e293b; padding: 10px 12px; border-radius: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      font-size: 0.92rem; font-weight: 600; cursor: pointer; user-select: none; border: 1px solid transparent;
     }
+    .study-row:hover { border-color: #475569; }
+    .study-row .ans { color: #60a5fa; text-align: right; }
+    .study-row.hidden-ans .ans { background: #334155; color: transparent; border-radius: 6px; padding: 0 8px; min-width: 34px; }
 
-    .study-row:hover {
-      border-color: var(--card-light);
-    }
-
-    .study-row .ans {
-      color: var(--primary);
-      text-align: right;
-    }
-
-    .study-row.hidden-ans .ans {
-      background: var(--card-light);
-      color: transparent;
-      border-radius: 6px;
-      padding: 0 8px;
-      min-width: 34px;
-    }
-
-    /* Quiz Mode */
-    .quiz-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 10px;
-      font-weight: 600;
-    }
-
-    .quiz-meta .timer {
-      color: var(--warning);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .progress-bar {
-      width: 100%;
-      height: 7px;
-      background: var(--card);
-      border-radius: 99px;
-      overflow: hidden;
-      margin-bottom: 14px;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: var(--primary);
-      width: 0%;
-      transition: width 0.25s ease;
-    }
-
-    .q-badge {
-      display: inline-block;
-      background: rgba(59, 130, 246, 0.16);
-      color: #93c5fd;
-      padding: 4px 10px;
-      border-radius: 99px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-      letter-spacing: 0.02em;
-    }
-
-    .q-wrap {
-      text-align: center;
-      margin: auto 0;
-      padding: 8px 0;
-    }
-
-    .q-text {
-      font-size: clamp(1.9rem, 7vw, 2.5rem);
-      font-weight: 800;
-      line-height: 1.2;
-      word-break: break-word;
-    }
-
-    .q-sub {
-      font-size: 0.86rem;
-      color: var(--muted);
-      margin-top: 6px;
-    }
-
-    .answer-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 10px;
-      flex-shrink: 0;
-    }
-
-    .answer-row input {
-      text-align: center;
-      font-size: 1.45rem;
-    }
-
-    .answer-row button {
-      width: auto;
-      padding: 0 20px;
-      white-space: nowrap;
-    }
-
-    .mcq-grid {
-      display: none;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 10px;
-      flex-shrink: 0;
-    }
-
-    .mcq-grid.show {
-      display: grid;
-    }
-
+    /* Quiz MCQ & Keypad */
+    .mcq-grid { display: none; }
+    .mcq-grid.show { display: grid; }
     .mcq-opt {
-      background: var(--card);
-      color: var(--text);
-      border: 2px solid var(--card-light);
-      border-radius: 12px;
-      padding: 15px 10px;
-      font-size: 1.15rem;
-      font-weight: 700;
-      cursor: pointer;
+      background: #1e293b; color: #f8fafc; border: 2px solid #334155; border-radius: 12px;
+      padding: 15px 10px; font-size: 1.15rem; font-weight: 700; cursor: pointer; transition: border-color 0.12s;
     }
+    .mcq-opt:hover:not(:disabled) { border-color: #60a5fa; }
+    .mcq-opt.correct { background: rgba(34, 197, 94, 0.2); border-color: #22c55e; color: #86efac; }
+    .mcq-opt.wrong { background: rgba(239, 68, 68, 0.2); border-color: #ef4444; color: #fca5a5; }
 
-    .mcq-opt.correct {
-      background: rgba(34, 197, 94, 0.2);
-      border-color: var(--success);
-      color: #86efac;
-    }
+    .feedback.correct { color: #22c55e; }
+    .feedback.wrong { color: #ef4444; }
 
-    .mcq-opt.wrong {
-      background: rgba(239, 68, 68, 0.2);
-      border-color: var(--danger);
-      color: #fca5a5;
-    }
-
-    .feedback {
-      min-height: 24px;
-      text-align: center;
-      font-weight: 700;
-      font-size: 0.94rem;
-      margin-bottom: 8px;
-      flex-shrink: 0;
-    }
-
-    .feedback.correct { color: var(--success); }
-    .feedback.wrong { color: var(--danger); }
-
-    .numpad-toggle {
-      text-align: center;
-      margin-bottom: 6px;
-      flex-shrink: 0;
-    }
-
-    .numpad-toggle button {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 0.82rem;
-      text-decoration: underline;
-      cursor: pointer;
-    }
-
-    .numpad {
-      display: none;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 7px;
-      margin-top: 4px;
-      flex-shrink: 0;
-    }
-
-    .numpad.show {
-      display: grid;
-    }
-
+    .numpad { display: none; }
+    .numpad.show { display: grid; }
     .numpad button {
-      padding: 11px 6px;
-      font-size: 1.15rem;
-      font-weight: 700;
-      border-radius: 10px;
-      border: none;
-      background: var(--card);
-      color: var(--text);
-      cursor: pointer;
+      padding: 11px 6px; font-size: 1.15rem; font-weight: 700; border-radius: 10px;
+      border: none; background: #1e293b; color: #f8fafc; cursor: pointer;
     }
+    .numpad button:active { background: #3b82f6; }
+    .numpad button.op-key { background: #334155; }
 
-    .numpad button:active {
-      background: var(--primary);
-    }
-
-    .numpad button.op-key {
-      background: var(--card-light);
-    }
-
-    /* Results */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .stat-card {
-      background: var(--card);
-      padding: 12px 10px;
-      border-radius: 10px;
-      text-align: center;
-    }
-
-    .stat-val {
-      font-size: 1.38rem;
-      font-weight: 800;
-      color: var(--primary);
-    }
-
-    .stat-label {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 3px;
-    }
-
-    .review-list {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
+    /* Review items */
     .review-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 12px;
-      border-radius: 8px;
-      background: var(--card);
-      font-size: 0.88rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 8px; background: #1e293b; font-size: 0.88rem;
     }
-
-    .review-item.correct { border-left: 4px solid var(--success); }
-    .review-item.wrong { border-left: 4px solid var(--danger); }
-    .badge-ok { color: var(--success); font-weight: 700; white-space: nowrap; }
-    .badge-err { color: var(--danger); font-weight: 700; text-align: right; }
+    .review-item.correct { border-left: 4px solid #22c55e; }
+    .review-item.wrong { border-left: 4px solid #ef4444; }
+    .badge-ok { color: #22c55e; font-weight: 700; white-space: nowrap; }
+    .badge-err { color: #ef4444; font-weight: 700; text-align: right; }
 
     /* Memory Game */
-    .mem-menu-head {
-      text-align: center;
-      margin-bottom: 14px;
-      flex-shrink: 0;
-    }
-
-    .mem-menu-head h2 {
-      font-size: 1.3rem;
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
-
-    .mem-menu-head p {
-      font-size: 0.84rem;
-      color: var(--muted);
-      line-height: 1.4;
-    }
-
-    .mem-levels {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      align-content: start;
-    }
-
     .mem-level-btn {
-      width: 100%;
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--card-light);
-      border-left: 5px solid var(--primary);
-      border-radius: 12px;
-      padding: 15px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      text-align: left;
-      transition: transform 0.08s ease;
+      width: 100%; background: #1e293b; color: #f8fafc; border: 1px solid #334155;
+      border-left: 5px solid #3b82f6; border-radius: 14px; padding: 16px 18px;
+      display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer; text-align: left; transition: transform 0.08s, border-color 0.12s;
     }
-
-    .mem-level-btn:active {
-      transform: scale(0.98);
-    }
-
-    .mem-level-btn.easy   { border-left-color: #22c55e; }
+    .mem-level-btn:hover { background: #253349; }
+    .mem-level-btn:active { transform: scale(0.98); }
+    .mem-level-btn.easy { border-left-color: #22c55e; }
     .mem-level-btn.medium { border-left-color: #3b82f6; }
-    .mem-level-btn.hard   { border-left-color: #f59e0b; }
-    .mem-level-btn.god    { border-left-color: #ef4444; }
+    .mem-level-btn.hard { border-left-color: #f59e0b; }
+    .mem-level-btn.god { border-left-color: #ef4444; }
 
-    .mem-level-title {
-      font-size: 1.06rem;
-      font-weight: 800;
-    }
-
-    .mem-level-sub {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .mem-level-badge {
-      background: var(--bg);
-      border: 1px solid var(--card-light);
-      border-radius: 99px;
-      padding: 5px 11px;
-      font-size: 0.84rem;
-      font-weight: 800;
-      color: var(--text);
-      white-space: nowrap;
-    }
-
-    .mem-top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-
-    .mem-mini-btn {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--card-light);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .mem-level-tag {
-      font-size: 0.8rem;
-      font-weight: 800;
-      color: #93c5fd;
-      background: rgba(59, 130, 246, 0.16);
-      padding: 5px 10px;
-      border-radius: 99px;
-      white-space: nowrap;
-    }
-
-    .mem-stats {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 6px;
-      padding: 0 2px;
-    }
-
-    .mem-stats .mem-timer {
-      color: var(--warning);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .mem-pick {
-      background: var(--card);
-      border: 1px solid var(--card-light);
-      border-radius: 8px;
-      padding: 6px 10px;
-      text-align: center;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 8px;
-      min-height: 31px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .mem-pick.preview-mode {
-      border-color: var(--warning);
-      color: #fde68a;
-      cursor: pointer;
-    }
-
-    .mem-board-wrap {
-      flex: 1;
-      min-height: 0;
-      overflow: auto;
-      overscroll-behavior: contain;
-      display: flex;
-      padding: 2px;
-    }
-
-    .mem-grid {
-      display: grid;
-      margin: auto;
-      flex-shrink: 0;
-    }
+    .mem-pick.preview-mode { border-color: #f59e0b; color: #fde68a; cursor: pointer; }
 
     .mem-cell {
-      border: 1px solid #3b4b63;
-      background: #1e293b;
-      color: transparent;
-      border-radius: 4px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0;
-      cursor: pointer;
-      user-select: none;
-      line-height: 1;
-      overflow: hidden;
+      border: 1px solid #3b4b63; background: #1e293b; color: transparent; border-radius: 4px;
+      font-weight: 800; display: flex; align-items: center; justify-content: center;
+      padding: 0; cursor: pointer; user-select: none; line-height: 1; overflow: hidden;
     }
+    .mem-cell:hover:not(.matched):not(.revealed):not(.preview) { border-color: #60a5fa; background: #27364f; }
+    .mem-cell.preview, .mem-cell.revealed { background: #2563eb; border-color: #60a5fa; color: #fff; }
+    .mem-cell.wrong { background: #b91c1c; border-color: #f87171; color: #fff; }
+    .mem-cell.matched { background: #374151; border-color: #4b5563; color: #9ca3af; opacity: 0.42; cursor: default; }
 
-    .mem-cell.preview,
-    .mem-cell.revealed {
-      background: #2563eb;
-      border-color: #60a5fa;
-      color: #fff;
-    }
+    .mem-win-box { display: none; }
+    .mem-win-box.show { display: flex; }
 
-    .mem-cell.wrong {
-      background: #b91c1c;
-      border-color: #f87171;
-      color: #fff;
-    }
-
-    .mem-cell.matched {
-      background: #374151;
-      border-color: #4b5563;
-      color: #9ca3af;
-      opacity: 0.42;
-      cursor: default;
-    }
-
-    .mem-win-box {
-      display: none;
-      flex: 1;
-      min-height: 0;
-      flex-direction: column;
-      justify-content: center;
-      gap: 12px;
-      padding: 10px 6px;
-    }
-
-    .mem-win-box.show {
-      display: flex;
-    }
-
-    .mem-win-box h2 {
-      text-align: center;
-      font-size: 1.4rem;
-      color: var(--success);
-    }
-
-    @media (max-width: 390px) {
-      header h1 {
-        font-size: 1.12rem;
-      }
-      .study-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (min-width: 600px) {
-      .app {
-        max-width: 540px;
-        margin: 0 auto;
-        padding-left: 24px;
-        padding-right: 24px;
-      }
-      .app.game-wide {
-        max-width: 780px;
-      }
+    /* Desktop option cards */
+    @media (min-width: 1024px) {
+      .opt-card { background: rgba(30, 41, 59, 0.72); border: 1px solid rgba(51, 65, 85, 0.9); border-radius: 16px; padding: 20px; }
     }
   </style>
 </head>
-<body>
-  <div class="app" id="appRoot">
-    <header>
-      <h1>Mental<span>Math</span> Pro</h1>
-      <div class="header-actions">
-        <button class="game-btn" id="headerGameBtn">Game</button>
-        <button class="sound-btn" id="soundToggle">Sound: ON</button>
+<body class="bg-slate-900 text-slate-50">
+  <div id="appRoot" class="safe-app w-full h-full min-h-0 flex flex-col overflow-hidden bg-slate-900">
+
+    <!-- HEADER -->
+    <header class="shrink-0 flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-700 lg:mb-0 lg:px-7 lg:py-3.5 lg:bg-slate-950/40">
+      <h1 class="text-[1.15rem] sm:text-xl lg:text-2xl font-extrabold tracking-tight whitespace-nowrap">
+        Mental<span class="text-blue-500">Math</span> Pro
+      </h1>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="headerGameBtn" class="game-btn bg-blue-500 hover:bg-blue-600 text-white rounded-lg px-3 py-1.5 text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer">Game</button>
+        <button id="soundToggle" class="bg-slate-700 hover:bg-slate-600 text-slate-100 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer">Sound: ON</button>
       </div>
     </header>
 
     <!-- HOME SCREEN -->
     <section id="homeScreen" class="screen active">
-      <div class="tabs" id="mainTabs">
+      <!-- Tabs (horizontal row on phone, vertical sidebar on laptop) -->
+      <nav id="mainTabs" class="no-scrollbar shrink-0 flex gap-1.5 overflow-x-auto pb-1 mb-3 lg:mb-0 lg:pb-4 lg:w-60 lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden lg:border-r lg:border-slate-700 lg:bg-slate-950/25 lg:p-4 lg:gap-1.5">
         <button class="tab-btn active" data-tab="drill">10-Min Drill</button>
         <button class="tab-btn" data-tab="arith">Arithmetic</button>
         <button class="tab-btn" data-tab="mul">Custom ×</button>
@@ -914,430 +209,483 @@
         <button class="tab-btn" data-tab="pctfrac">% ↔ Frac</button>
         <button class="tab-btn" data-tab="alpha">A–Z Value</button>
         <button class="tab-btn" data-tab="primes">Primes</button>
-      </div>
+      </nav>
 
-      <!-- TAB 1: DAILY DRILL -->
-      <div class="tab-panel active" id="tab-drill">
-        <div class="hint-box">
-          Timed active-recall sprint mixing your chosen topics. Questions auto-advance after you answer; tap Next/OK to move immediately.
-        </div>
+      <!-- Active Tab Workspace -->
+      <div class="flex-1 min-w-0 min-h-0 flex flex-col lg:p-7 xl:p-9">
 
-        <div class="section-gap">
-          <label class="field-label">Duration</label>
-          <div class="chips" id="drillDurationChips">
-            <button class="chip" data-val="3">3 min</button>
-            <button class="chip" data-val="5">5 min</button>
-            <button class="chip active" data-val="10">10 min</button>
-            <button class="chip" data-val="15">15 min</button>
+        <!-- TAB 1: DAILY DRILL -->
+        <div class="tab-panel active" id="tab-drill">
+          <h2 class="hidden lg:block text-2xl font-extrabold mb-1">10-Min Daily Drill</h2>
+          <p class="text-xs sm:text-sm text-slate-400 bg-slate-800 border border-slate-700 rounded-xl p-3 mb-4 leading-relaxed lg:bg-transparent lg:border-0 lg:p-0 lg:mb-6">
+            Timed active-recall sprint mixing your chosen topics. Questions auto-advance after you answer; tap Next/OK to move immediately.
+          </p>
+
+          <div class="grid grid-cols-1 gap-3.5 lg:grid-cols-2 lg:gap-5 mb-4">
+            <div class="opt-card">
+              <label class="block text-sm font-medium text-slate-400 mb-2">Duration</label>
+              <div class="flex flex-wrap gap-2" id="drillDurationChips">
+                <button class="chip" data-val="3">3 min</button>
+                <button class="chip" data-val="5">5 min</button>
+                <button class="chip active" data-val="10">10 min</button>
+                <button class="chip" data-val="15">15 min</button>
+              </div>
+            </div>
+
+            <div class="opt-card">
+              <label class="block text-sm font-medium text-slate-400 mb-2">Include Topics (select 1 or more)</label>
+              <div class="flex flex-wrap gap-2" id="drillCatChips">
+                <button class="chip active" data-val="arith">Arithmetic (+ − × ÷)</button>
+                <button class="chip" data-val="mul" id="drillMulChip">Custom × (2D×1D)</button>
+                <button class="chip active" data-val="sq" id="drillSqChip">Squares (1–30)</button>
+                <button class="chip active" data-val="cube" id="drillCubeChip">Cubes (1–15)</button>
+                <button class="chip active" data-val="pct">% ↔ Fraction (MCQ)</button>
+                <button class="chip" data-val="alpha" id="drillAlphaChip">A–Z Value (Fwd)</button>
+                <button class="chip" data-val="prime" id="drillPrimeChip">Primes (1–100)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-auto pt-3 lg:mt-4 lg:pt-0 sm:max-w-xs">
+            <button class="btn btn-primary" id="startDrillBtn">Start Daily Sprint</button>
           </div>
         </div>
 
-        <div class="section-gap">
-          <label class="field-label">Include Topics (select 1 or more)</label>
-          <div class="chips" id="drillCatChips">
-            <button class="chip active" data-val="arith">Arithmetic (+ − × ÷)</button>
-            <button class="chip" data-val="mul" id="drillMulChip">Custom × (2D×1D)</button>
-            <button class="chip active" data-val="sq" id="drillSqChip">Squares (1–30)</button>
-            <button class="chip active" data-val="cube" id="drillCubeChip">Cubes (1–15)</button>
-            <button class="chip active" data-val="pct">% ↔ Fraction (MCQ)</button>
-            <button class="chip" data-val="alpha" id="drillAlphaChip">A–Z Value (Fwd)</button>
-            <button class="chip" data-val="prime" id="drillPrimeChip">Primes (1–100)</button>
+        <!-- TAB 2: ARITHMETIC -->
+        <div class="tab-panel" id="tab-arith">
+          <h2 class="hidden lg:block text-2xl font-extrabold mb-5">Arithmetic Practice</h2>
+
+          <div class="grid grid-cols-1 gap-3.5 lg:grid-cols-3 lg:gap-5 mb-4">
+            <div class="opt-card">
+              <label class="block text-sm font-medium text-slate-400 mb-2">Operations (select 1 or more)</label>
+              <div class="flex flex-wrap gap-2" id="arithOpChips">
+                <button class="chip active" data-val="+">+ Add</button>
+                <button class="chip active" data-val="-">− Sub</button>
+                <button class="chip active" data-val="*">× Mul</button>
+                <button class="chip active" data-val="/">÷ Div</button>
+              </div>
+            </div>
+
+            <div class="opt-card">
+              <label class="block text-sm font-medium text-slate-400 mb-2">Difficulty</label>
+              <div class="flex flex-wrap gap-2" id="arithDiffChips">
+                <button class="chip" data-val="easy">Easy</button>
+                <button class="chip active" data-val="medium">Medium</button>
+                <button class="chip" data-val="hard">Hard</button>
+              </div>
+            </div>
+
+            <div class="opt-card">
+              <label class="block text-sm font-medium text-slate-400 mb-2">Questions</label>
+              <div class="flex flex-wrap gap-2" id="arithCountChips">
+                <button class="chip active" data-val="10">10</button>
+                <button class="chip" data-val="20">20</button>
+                <button class="chip" data-val="30">30</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-auto pt-3 lg:mt-4 lg:pt-0 sm:max-w-xs">
+            <button class="btn btn-primary" id="startArithBtn">Start Arithmetic Practice</button>
           </div>
         </div>
 
-        <button class="btn btn-primary" id="startDrillBtn">Start Daily Sprint</button>
-      </div>
+        <!-- TAB 3: CUSTOM MULTIPLY -->
+        <div class="tab-panel" id="tab-mul">
+          <h2 class="hidden lg:block text-2xl font-extrabold mb-5">Custom Multiplication</h2>
 
-      <!-- TAB 2: ARITHMETIC -->
-      <div class="tab-panel" id="tab-arith">
-        <div class="section-gap">
-          <label class="field-label">Operations (select 1 or more)</label>
-          <div class="chips" id="arithOpChips">
-            <button class="chip active" data-val="+">+ Add</button>
-            <button class="chip active" data-val="-">− Sub</button>
-            <button class="chip active" data-val="*">× Mul</button>
-            <button class="chip active" data-val="/">÷ Div</button>
+          <div class="grid grid-cols-1 gap-3.5 lg:grid-cols-2 lg:gap-5 mb-4">
+            <div class="opt-card flex flex-col gap-4">
+              <div>
+                <label class="block text-sm font-medium text-slate-400 mb-2">Mode</label>
+                <div class="flex flex-wrap gap-2" id="mulModeChips">
+                  <button class="chip active" data-val="digits">Digits (D × D)</button>
+                  <button class="chip" data-val="fixed">Custom #</button>
+                  <button class="chip" data-val="mirror">Mirror (AB × BA)</button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-slate-400 mb-2">Questions</label>
+                <div class="flex flex-wrap gap-2" id="mulCountChips">
+                  <button class="chip active" data-val="10">10</button>
+                  <button class="chip" data-val="20">20</button>
+                  <button class="chip" data-val="30">30</button>
+                  <button class="chip" data-val="50">50</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="opt-card">
+              <div id="mulDigitsWrap">
+                <label class="block text-sm font-medium text-slate-400 mb-2">Left side digits</label>
+                <div class="flex flex-wrap gap-2" id="mulLeftDigitsChips">
+                  <button class="chip" data-val="1">1-Digit</button>
+                  <button class="chip active" data-val="2">2-Digit</button>
+                  <button class="chip" data-val="3">3-Digit</button>
+                  <button class="chip" data-val="4">4-Digit</button>
+                </div>
+                <label class="block text-sm font-medium text-slate-400 mt-3 mb-2">Right side digits</label>
+                <div class="flex flex-wrap gap-2" id="mulRightDigitsChips">
+                  <button class="chip active" data-val="1">1-Digit</button>
+                  <button class="chip" data-val="2">2-Digit</button>
+                  <button class="chip" data-val="3">3-Digit</button>
+                  <button class="chip" data-val="4">4-Digit</button>
+                </div>
+                <div id="mulDigitsPreview" class="mt-3 bg-slate-800 lg:bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-400">
+                  Example: <strong class="text-slate-50">85 × 3</strong>, <strong class="text-slate-50">96 × 4</strong>
+                </div>
+              </div>
+
+              <div id="mulFixedWrap" style="display:none;">
+                <label class="block text-sm font-medium text-slate-400 mb-2" for="mulFixedInput">Custom number(s) — comma separated</label>
+                <input type="text" id="mulFixedInput" class="app-input" inputmode="text" value="11, 22, 25" placeholder="e.g. 11, 22, 25" autocomplete="off" spellcheck="false" />
+                <label class="block text-sm font-medium text-slate-400 mt-3 mb-2">Quick toggle</label>
+                <div class="flex flex-wrap gap-2" id="mulFixedQuickChips"></div>
+                <label class="block text-sm font-medium text-slate-400 mt-3 mb-2">Other side digits</label>
+                <div class="flex flex-wrap gap-2" id="mulFixedOtherDigitsChips">
+                  <button class="chip" data-val="1">1-Digit</button>
+                  <button class="chip active" data-val="2">2-Digit</button>
+                  <button class="chip" data-val="3">3-Digit</button>
+                  <button class="chip" data-val="4">4-Digit</button>
+                </div>
+              </div>
+
+              <div id="mulMirrorWrap" style="display:none;">
+                <label class="block text-sm font-medium text-slate-400 mb-2">Mirror number length</label>
+                <div class="flex flex-wrap gap-2" id="mulMirrorDigitsChips">
+                  <button class="chip active" data-val="2">2-Digit (52 × 25)</button>
+                  <button class="chip" data-val="3">3-Digit (241 × 142)</button>
+                  <button class="chip" data-val="mixed">Mixed</button>
+                </div>
+                <p class="mt-3 bg-slate-800 lg:bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-slate-400 leading-relaxed">
+                  Reverses digits like <strong class="text-slate-200">52 × 25</strong> or <strong class="text-slate-200">67 × 76</strong>. Skips trailing zeros and palindromes (like 22 × 22).
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-auto pt-3 lg:mt-4 lg:pt-0 sm:max-w-xs">
+            <button class="btn btn-primary" id="startMulQuizBtn">Start Digits Quiz (10 Questions)</button>
           </div>
         </div>
 
-        <div class="section-gap">
-          <label class="field-label">Difficulty</label>
-          <div class="chips" id="arithDiffChips">
-            <button class="chip" data-val="easy">Easy</button>
-            <button class="chip active" data-val="medium">Medium</button>
-            <button class="chip" data-val="hard">Hard</button>
+        <!-- TAB 4: TABLES -->
+        <div class="tab-panel" id="tab-tables">
+          <h2 class="hidden lg:block text-2xl font-extrabold mb-5">Multiplication Tables</h2>
+
+          <div class="grid grid-cols-1 gap-3.5 lg:grid-cols-2 lg:gap-5 mb-4">
+            <div class="opt-card flex flex-col gap-3.5">
+              <div>
+                <label class="block text-sm font-medium text-slate-400 mb-2" for="tableInput">Enter table number (1 – 999)</label>
+                <input type="number" id="tableInput" class="app-input" inputmode="numeric" min="1" max="999" value="12" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-400 mb-2">Multiplier range</label>
+                <div class="flex flex-wrap gap-2" id="tableRangeChips">
+                  <button class="chip active" data-val="10">Standard (×1 – ×10)</button>
+                  <button class="chip" data-val="20">Extended (×1 – ×20)</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="opt-card">
+              <label class="block text-sm font-medium text-slate-400 mb-2">Quick pick</label>
+              <div class="flex flex-wrap gap-2" id="tableQuickChips"></div>
+            </div>
+          </div>
+
+          <div class="mt-auto pt-3 lg:mt-4 lg:pt-0 flex flex-col sm:flex-row gap-2 sm:max-w-md">
+            <button class="btn btn-primary" id="startTableQuizBtn">Start 10-Question Quiz</button>
+            <button class="btn btn-secondary" id="startTableStudyBtn">Learn / Study Table</button>
           </div>
         </div>
 
-        <div class="section-gap">
-          <label class="field-label">Questions</label>
-          <div class="chips" id="arithCountChips">
-            <button class="chip active" data-val="10">10</button>
-            <button class="chip" data-val="20">20</button>
-            <button class="chip" data-val="30">30</button>
+        <!-- TAB 5: SQUARES & CUBES -->
+        <div class="tab-panel" id="tab-sqcube">
+          <h2 class="hidden lg:block text-2xl font-extrabold mb-5">Squares &amp; Cubes</h2>
+
+          <div class="grid grid-cols-1 gap-3.5 lg:grid-cols-2 lg:gap-5 mb-4">
+            <div class="opt-card">
+              <label class="block text-sm font-medium text-slate-400 mb-2">Mode</label>
+              <div class="flex flex-wrap gap-2" id="scTypeChips">
+                <button class="chip active" data-val="sq">Squares</button>
+                <button class="chip" data-val="cube">Cubes</button>
+                <button class="chip" data-val="mixed">Mixed</button>
+              </div>
+            </div>
+
+            <div class="opt-card flex flex-col gap-4">
+              <div id="sqMaxWrap">
+                <label class="block text-sm font-medium text-slate-400 mb-2">Squares Range (all numbers once, no repeats)</label>
+                <div class="flex flex-wrap gap-2" id="scSqMaxChips">
+                  <button class="chip" data-val="15">1 – 15</button>
+                  <button class="chip active" data-val="30">1 – 30</button>
+                  <button class="chip" data-val="50">1 – 50</button>
+                  <button class="chip" data-val="100">1 – 100</button>
+                </div>
+                <div class="flex items-center gap-2.5 mt-2.5">
+                  <input type="number" id="scSqMinInput" class="app-input text-center min-w-0" inputmode="numeric" min="1" max="999" value="1" placeholder="From" aria-label="Squares range start" />
+                  <span class="text-slate-400 font-bold text-sm">to</span>
+                  <input type="number" id="scSqMaxInput" class="app-input text-center min-w-0" inputmode="numeric" min="1" max="999" value="30" placeholder="To" aria-label="Squares range end" />
+                </div>
+              </div>
+
+              <div id="cubeMaxWrap" style="display:none;">
+                <label class="block text-sm font-medium text-slate-400 mb-2">Cubes Range (all numbers once, no repeats)</label>
+                <div class="flex flex-wrap gap-2" id="scCubeMaxChips">
+                  <button class="chip" data-val="10">1 – 10</button>
+                  <button class="chip active" data-val="15">1 – 15</button>
+                  <button class="chip" data-val="20">1 – 20</button>
+                  <button class="chip" data-val="30">1 – 30</button>
+                </div>
+                <div class="flex items-center gap-2.5 mt-2.5">
+                  <input type="number" id="scCubeMinInput" class="app-input text-center min-w-0" inputmode="numeric" min="1" max="100" value="1" placeholder="From" aria-label="Cubes range start" />
+                  <span class="text-slate-400 font-bold text-sm">to</span>
+                  <input type="number" id="scCubeMaxInput" class="app-input text-center min-w-0" inputmode="numeric" min="1" max="100" value="15" placeholder="To" aria-label="Cubes range end" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-auto pt-3 lg:mt-4 lg:pt-0 flex flex-col sm:flex-row gap-2 sm:max-w-md">
+            <button class="btn btn-primary" id="startScQuizBtn">Start Quiz (30 Questions)</button>
+            <button class="btn btn-secondary" id="startScStudyBtn">View Study Chart</button>
           </div>
         </div>
 
-        <button class="btn btn-primary" id="startArithBtn">Start Arithmetic Practice</button>
-      </div>
+        <!-- TAB 6: % <-> FRACTION -->
+        <div class="tab-panel" id="tab-pctfrac">
+          <h2 class="hidden lg:block text-2xl font-extrabold mb-1">Percentage ↔ Fraction</h2>
+          <p class="text-xs sm:text-sm text-slate-400 bg-slate-800 border border-slate-700 rounded-xl p-3 mb-4 leading-relaxed lg:bg-transparent lg:border-0 lg:p-0 lg:mb-6">
+            37 high-frequency fraction ↔ percentage pairs (1/2 to 1/25 + key multiples). Type mode accepts fractions like <strong class="text-slate-200">3/8</strong> and decimals like <strong class="text-slate-200">33.33</strong> or <strong class="text-slate-200">14.28</strong>.
+          </p>
 
-      <!-- TAB 3: CUSTOM MULTIPLY -->
-      <div class="tab-panel" id="tab-mul">
-        <div class="section-gap">
-          <label class="field-label">Mode</label>
-          <div class="chips" id="mulModeChips">
-            <button class="chip active" data-val="digits">Digits (D × D)</button>
-            <button class="chip" data-val="fixed">Custom #</button>
-            <button class="chip" data-val="mirror">Mirror (AB × BA)</button>
+          <div class="grid grid-cols-1 gap-3.5 lg:grid-cols-3 lg:gap-5 mb-4">
+            <div class="opt-card">
+              <label class="block text-sm font-medium text-slate-400 mb-2">Direction</label>
+              <div class="flex flex-wrap gap-2" id="pfDirChips">
+                <button class="chip active" data-val="pct2frac">% → Fraction</button>
+                <button class="chip" data-val="frac2pct">Fraction → %</button>
+                <button class="chip" data-val="mixed">Mixed</button>
+              </div>
+            </div>
+
+            <div class="opt-card">
+              <label class="block text-sm font-medium text-slate-400 mb-2">Answer Format</label>
+              <div class="flex flex-wrap gap-2" id="pfModeChips">
+                <button class="chip active" data-val="mcq">4-Option MCQ</button>
+                <button class="chip" data-val="type">Type Answer</button>
+              </div>
+            </div>
+
+            <div class="opt-card">
+              <label class="block text-sm font-medium text-slate-400 mb-2">Questions</label>
+              <div class="flex flex-wrap gap-2" id="pfCountChips">
+                <button class="chip active" data-val="10">10</button>
+                <button class="chip" data-val="20">20</button>
+                <button class="chip" data-val="37">All 37</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-auto pt-3 lg:mt-4 lg:pt-0 flex flex-col sm:flex-row gap-2 sm:max-w-lg">
+            <button class="btn btn-primary" id="startPfQuizBtn">Start % ↔ Fraction Quiz</button>
+            <button class="btn btn-secondary" id="startPfStudyBtn">View Study Chart (All 37)</button>
           </div>
         </div>
 
-        <!-- Digits sub-panel -->
-        <div class="section-gap" id="mulDigitsWrap">
-          <label class="field-label">Left side digits</label>
-          <div class="chips" id="mulLeftDigitsChips">
-            <button class="chip" data-val="1">1-Digit</button>
-            <button class="chip active" data-val="2">2-Digit</button>
-            <button class="chip" data-val="3">3-Digit</button>
-            <button class="chip" data-val="4">4-Digit</button>
-          </div>
-          <label class="field-label" style="margin-top:12px;">Right side digits</label>
-          <div class="chips" id="mulRightDigitsChips">
-            <button class="chip active" data-val="1">1-Digit</button>
-            <button class="chip" data-val="2">2-Digit</button>
-            <button class="chip" data-val="3">3-Digit</button>
-            <button class="chip" data-val="4">4-Digit</button>
-          </div>
-          <div class="preview-pill" id="mulDigitsPreview">Example: <strong>85 × 3</strong>, <strong>96 × 4</strong></div>
-        </div>
+        <!-- TAB 7: ALPHABETICAL PLACE VALUE -->
+        <div class="tab-panel" id="tab-alpha">
+          <h2 class="hidden lg:block text-2xl font-extrabold mb-1">Alphabetical Place Value</h2>
+          <p class="text-xs sm:text-sm text-slate-400 bg-slate-800 border border-slate-700 rounded-xl p-3 mb-4 leading-relaxed lg:bg-transparent lg:border-0 lg:p-0 lg:mb-6">
+            Recall <strong class="text-slate-200">Forward</strong> (A=1…Z=26), <strong class="text-slate-200">Reverse</strong> (Z=1…A=26), and <strong class="text-slate-200">Opposite pairs</strong> (A↔Z, B↔Y…). No repeats within a session.
+          </p>
 
-        <!-- Custom Fixed # sub-panel -->
-        <div class="section-gap" id="mulFixedWrap" style="display:none;">
-          <label class="field-label" for="mulFixedInput">Custom number(s) — comma separated</label>
-          <input type="text" id="mulFixedInput" inputmode="text" value="11, 22, 25" placeholder="e.g. 11, 22, 25" autocomplete="off" spellcheck="false" />
-          <label class="field-label" style="margin-top:10px;">Quick toggle</label>
-          <div class="chips" id="mulFixedQuickChips"></div>
-          <label class="field-label" style="margin-top:12px;">Other side digits</label>
-          <div class="chips" id="mulFixedOtherDigitsChips">
-            <button class="chip" data-val="1">1-Digit</button>
-            <button class="chip active" data-val="2">2-Digit</button>
-            <button class="chip" data-val="3">3-Digit</button>
-            <button class="chip" data-val="4">4-Digit</button>
-          </div>
-        </div>
+          <div class="grid grid-cols-1 gap-3.5 lg:grid-cols-2 lg:gap-5 mb-4">
+            <div class="opt-card flex flex-col gap-3.5">
+              <div>
+                <label class="block text-sm font-medium text-slate-400 mb-2">Mode</label>
+                <div class="flex flex-wrap gap-2" id="alphaDirChips">
+                  <button class="chip active" data-val="fwd">Forward (A=1)</button>
+                  <button class="chip" data-val="rev">Reverse (Z=1)</button>
+                  <button class="chip" data-val="opp">Opposite (A↔Z)</button>
+                  <button class="chip" data-val="mixed">Mixed</button>
+                </div>
+              </div>
+              <div id="alphaAskWrap">
+                <label class="block text-sm font-medium text-slate-400 mb-2">Ask Direction</label>
+                <div class="flex flex-wrap gap-2" id="alphaAskChips">
+                  <button class="chip active" data-val="let2num">Letter → #</button>
+                  <button class="chip" data-val="num2let"># → Letter</button>
+                  <button class="chip" data-val="mixed">Mixed</button>
+                </div>
+              </div>
+            </div>
 
-        <!-- Mirror sub-panel -->
-        <div class="section-gap" id="mulMirrorWrap" style="display:none;">
-          <label class="field-label">Mirror number length</label>
-          <div class="chips" id="mulMirrorDigitsChips">
-            <button class="chip active" data-val="2">2-Digit (52 × 25)</button>
-            <button class="chip" data-val="3">3-Digit (241 × 142)</button>
-            <button class="chip" data-val="mixed">Mixed</button>
+            <div class="opt-card flex flex-col gap-3.5">
+              <div>
+                <label class="block text-sm font-medium text-slate-400 mb-2">Answer Format</label>
+                <div class="flex flex-wrap gap-2" id="alphaModeChips">
+                  <button class="chip active" data-val="mcq">4-Option MCQ</button>
+                  <button class="chip" data-val="type">Type Answer</button>
+                </div>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-400 mb-2">Questions</label>
+                <div class="flex flex-wrap gap-2" id="alphaCountChips">
+                  <button class="chip active" data-val="26">All 26</button>
+                  <button class="chip" data-val="10">10</button>
+                  <button class="chip" data-val="20">20</button>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="hint-box" style="margin-top:10px; margin-bottom:0;">
-            Reverses digits like <strong>52 × 25</strong> or <strong>67 × 76</strong>. Skips trailing zeros and palindromes (like 22 × 22).
-          </div>
-        </div>
 
-        <div class="section-gap">
-          <label class="field-label">Questions</label>
-          <div class="chips" id="mulCountChips">
-            <button class="chip active" data-val="10">10</button>
-            <button class="chip" data-val="20">20</button>
-            <button class="chip" data-val="30">30</button>
-            <button class="chip" data-val="50">50</button>
+          <div class="mt-auto pt-3 lg:mt-4 lg:pt-0 flex flex-col sm:flex-row gap-2 sm:max-w-lg">
+            <button class="btn btn-primary" id="startAlphaQuizBtn">Start A–Z Quiz (26 Questions)</button>
+            <button class="btn btn-secondary" id="startAlphaStudyBtn">View A–Z Chart</button>
           </div>
         </div>
 
-        <button class="btn btn-primary" id="startMulQuizBtn">Start Digits Quiz (10 Questions)</button>
-      </div>
+        <!-- TAB 8: PRIME NUMBERS -->
+        <div class="tab-panel" id="tab-primes">
+          <h2 class="hidden lg:block text-2xl font-extrabold mb-5">Prime Numbers</h2>
 
-      <!-- TAB 4: TABLES -->
-      <div class="tab-panel" id="tab-tables">
-        <div class="section-gap">
-          <label class="field-label" for="tableInput">Enter table number (1 – 999)</label>
-          <input type="number" id="tableInput" inputmode="numeric" min="1" max="999" value="12" />
-        </div>
+          <div class="grid grid-cols-1 gap-3.5 lg:grid-cols-2 lg:gap-5 mb-4">
+            <div class="opt-card flex flex-col gap-3.5">
+              <div>
+                <label class="block text-sm font-medium text-slate-400 mb-2">Mode</label>
+                <div class="flex flex-wrap gap-2" id="primeModeChips">
+                  <button class="chip active" data-val="check">Prime / Not</button>
+                  <button class="chip" data-val="pick">Pick Prime</button>
+                  <button class="chip" data-val="next">Next Prime</button>
+                  <button class="chip" data-val="mixed">Mixed</button>
+                </div>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-400 mb-2">Questions</label>
+                <div class="flex flex-wrap gap-2" id="primeCountChips">
+                  <button class="chip active" data-val="10">10</button>
+                  <button class="chip" data-val="20">20</button>
+                  <button class="chip" data-val="30">30</button>
+                </div>
+              </div>
+            </div>
 
-        <div class="section-gap">
-          <label class="field-label">Quick pick</label>
-          <div class="chips" id="tableQuickChips"></div>
-        </div>
-
-        <div class="section-gap">
-          <label class="field-label">Multiplier range</label>
-          <div class="chips" id="tableRangeChips">
-            <button class="chip active" data-val="10">Standard (×1 – ×10)</button>
-            <button class="chip" data-val="20">Extended (×1 – ×20)</button>
+            <div class="opt-card">
+              <label class="block text-sm font-medium text-slate-400 mb-2">Range (focuses on tricky odd numbers &amp; primes)</label>
+              <div class="flex flex-wrap gap-2" id="primePresetChips">
+                <button class="chip active" data-val="100">1 – 100</button>
+                <button class="chip" data-val="200">1 – 200</button>
+                <button class="chip" data-val="500">1 – 500</button>
+              </div>
+              <div class="flex items-center gap-2.5 mt-2.5">
+                <input type="number" id="primeMinInput" class="app-input text-center min-w-0" inputmode="numeric" min="1" max="1000" value="1" placeholder="From" aria-label="Primes range start" />
+                <span class="text-slate-400 font-bold text-sm">to</span>
+                <input type="number" id="primeMaxInput" class="app-input text-center min-w-0" inputmode="numeric" min="2" max="1000" value="100" placeholder="To" aria-label="Primes range end" />
+              </div>
+            </div>
           </div>
-        </div>
 
-        <div class="btn-stack">
-          <button class="btn btn-primary" id="startTableQuizBtn">Start 10-Question Quiz</button>
-          <button class="btn btn-secondary" id="startTableStudyBtn">Learn / Study Table</button>
-        </div>
-      </div>
-
-      <!-- TAB 5: SQUARES & CUBES -->
-      <div class="tab-panel" id="tab-sqcube">
-        <div class="section-gap">
-          <label class="field-label">Mode</label>
-          <div class="chips" id="scTypeChips">
-            <button class="chip active" data-val="sq">Squares</button>
-            <button class="chip" data-val="cube">Cubes</button>
-            <button class="chip" data-val="mixed">Mixed</button>
+          <div class="mt-auto pt-3 lg:mt-4 lg:pt-0 flex flex-col sm:flex-row gap-2 sm:max-w-md">
+            <button class="btn btn-primary" id="startPrimeQuizBtn">Start Prime Quiz</button>
+            <button class="btn btn-secondary" id="startPrimeStudyBtn">View Prime List</button>
           </div>
-        </div>
-
-        <div class="section-gap" id="sqMaxWrap">
-          <label class="field-label">Squares Range (all numbers included once, no repeats)</label>
-          <div class="chips" id="scSqMaxChips">
-            <button class="chip" data-val="15">1 – 15</button>
-            <button class="chip active" data-val="30">1 – 30</button>
-            <button class="chip" data-val="50">1 – 50</button>
-            <button class="chip" data-val="100">1 – 100</button>
-          </div>
-          <div class="range-row">
-            <input type="number" id="scSqMinInput" inputmode="numeric" min="1" max="999" value="1" placeholder="From" aria-label="Squares range start" />
-            <span class="range-sep">to</span>
-            <input type="number" id="scSqMaxInput" inputmode="numeric" min="1" max="999" value="30" placeholder="To" aria-label="Squares range end" />
-          </div>
-        </div>
-
-        <div class="section-gap" id="cubeMaxWrap" style="display:none;">
-          <label class="field-label">Cubes Range (all numbers included once, no repeats)</label>
-          <div class="chips" id="scCubeMaxChips">
-            <button class="chip" data-val="10">1 – 10</button>
-            <button class="chip active" data-val="15">1 – 15</button>
-            <button class="chip" data-val="20">1 – 20</button>
-            <button class="chip" data-val="30">1 – 30</button>
-          </div>
-          <div class="range-row">
-            <input type="number" id="scCubeMinInput" inputmode="numeric" min="1" max="100" value="1" placeholder="From" aria-label="Cubes range start" />
-            <span class="range-sep">to</span>
-            <input type="number" id="scCubeMaxInput" inputmode="numeric" min="1" max="100" value="15" placeholder="To" aria-label="Cubes range end" />
-          </div>
-        </div>
-
-        <div class="btn-stack">
-          <button class="btn btn-primary" id="startScQuizBtn">Start Quiz (30 Questions)</button>
-          <button class="btn btn-secondary" id="startScStudyBtn">View Study Chart</button>
-        </div>
-      </div>
-
-      <!-- TAB 6: PERCENTAGE <-> FRACTION -->
-      <div class="tab-panel" id="tab-pctfrac">
-        <div class="hint-box">
-          Includes 37 high-frequency fraction ↔ percentage pairs (1/2 to 1/25 + key multiples). In Type mode, fractions like <strong>3/8</strong> and decimals like <strong>33.33</strong> or <strong>14.28</strong> are accepted.
-        </div>
-
-        <div class="section-gap">
-          <label class="field-label">Direction</label>
-          <div class="chips" id="pfDirChips">
-            <button class="chip active" data-val="pct2frac">% → Fraction</button>
-            <button class="chip" data-val="frac2pct">Fraction → %</button>
-            <button class="chip" data-val="mixed">Mixed</button>
-          </div>
-        </div>
-
-        <div class="section-gap">
-          <label class="field-label">Answer Format</label>
-          <div class="chips" id="pfModeChips">
-            <button class="chip active" data-val="mcq">4-Option MCQ</button>
-            <button class="chip" data-val="type">Type Answer</button>
-          </div>
-        </div>
-
-        <div class="section-gap">
-          <label class="field-label">Questions</label>
-          <div class="chips" id="pfCountChips">
-            <button class="chip active" data-val="10">10</button>
-            <button class="chip" data-val="20">20</button>
-            <button class="chip" data-val="37">All 37</button>
-          </div>
-        </div>
-
-        <div class="btn-stack">
-          <button class="btn btn-primary" id="startPfQuizBtn">Start % ↔ Fraction Quiz</button>
-          <button class="btn btn-secondary" id="startPfStudyBtn">View Study Chart (All 37)</button>
-        </div>
-      </div>
-
-      <!-- TAB 7: ALPHABETICAL PLACE VALUE -->
-      <div class="tab-panel" id="tab-alpha">
-        <div class="hint-box">
-          Recall <strong>Forward</strong> (A=1…Z=26), <strong>Reverse</strong> (Z=1…A=26), and <strong>Opposite pairs</strong> (A↔Z, B↔Y…). No repeats within a session.
-        </div>
-
-        <div class="section-gap">
-          <label class="field-label">Mode</label>
-          <div class="chips" id="alphaDirChips">
-            <button class="chip active" data-val="fwd">Forward (A=1)</button>
-            <button class="chip" data-val="rev">Reverse (Z=1)</button>
-            <button class="chip" data-val="opp">Opposite (A↔Z)</button>
-            <button class="chip" data-val="mixed">Mixed</button>
-          </div>
-        </div>
-
-        <div class="section-gap" id="alphaAskWrap">
-          <label class="field-label">Ask Direction</label>
-          <div class="chips" id="alphaAskChips">
-            <button class="chip active" data-val="let2num">Letter → #</button>
-            <button class="chip" data-val="num2let"># → Letter</button>
-            <button class="chip" data-val="mixed">Mixed</button>
-          </div>
-        </div>
-
-        <div class="section-gap">
-          <label class="field-label">Answer Format</label>
-          <div class="chips" id="alphaModeChips">
-            <button class="chip active" data-val="mcq">4-Option MCQ</button>
-            <button class="chip" data-val="type">Type Answer</button>
-          </div>
-        </div>
-
-        <div class="section-gap">
-          <label class="field-label">Questions</label>
-          <div class="chips" id="alphaCountChips">
-            <button class="chip active" data-val="26">All 26</button>
-            <button class="chip" data-val="10">10</button>
-            <button class="chip" data-val="20">20</button>
-          </div>
-        </div>
-
-        <div class="btn-stack">
-          <button class="btn btn-primary" id="startAlphaQuizBtn">Start A–Z Quiz (26 Questions)</button>
-          <button class="btn btn-secondary" id="startAlphaStudyBtn">View A–Z Chart</button>
-        </div>
-      </div>
-
-      <!-- TAB 8: PRIME NUMBERS -->
-      <div class="tab-panel" id="tab-primes">
-        <div class="section-gap">
-          <label class="field-label">Mode</label>
-          <div class="chips" id="primeModeChips">
-            <button class="chip active" data-val="check">Prime / Not</button>
-            <button class="chip" data-val="pick">Pick Prime</button>
-            <button class="chip" data-val="next">Next Prime</button>
-            <button class="chip" data-val="mixed">Mixed</button>
-          </div>
-        </div>
-
-        <div class="section-gap">
-          <label class="field-label">Range (focuses on tricky odd numbers & primes)</label>
-          <div class="chips" id="primePresetChips">
-            <button class="chip active" data-val="100">1 – 100</button>
-            <button class="chip" data-val="200">1 – 200</button>
-            <button class="chip" data-val="500">1 – 500</button>
-          </div>
-          <div class="range-row">
-            <input type="number" id="primeMinInput" inputmode="numeric" min="1" max="1000" value="1" placeholder="From" aria-label="Primes range start" />
-            <span class="range-sep">to</span>
-            <input type="number" id="primeMaxInput" inputmode="numeric" min="2" max="1000" value="100" placeholder="To" aria-label="Primes range end" />
-          </div>
-        </div>
-
-        <div class="section-gap">
-          <label class="field-label">Questions</label>
-          <div class="chips" id="primeCountChips">
-            <button class="chip active" data-val="10">10</button>
-            <button class="chip" data-val="20">20</button>
-            <button class="chip" data-val="30">30</button>
-          </div>
-        </div>
-
-        <div class="btn-stack">
-          <button class="btn btn-primary" id="startPrimeQuizBtn">Start Prime Quiz</button>
-          <button class="btn btn-secondary" id="startPrimeStudyBtn">View Prime List</button>
         </div>
       </div>
     </section>
 
     <!-- STUDY SCREEN -->
-    <section id="studyScreen" class="screen">
-      <div class="study-head">
-        <h2 id="studyTitle">Study Chart</h2>
+    <section id="studyScreen" class="screen lg:p-7">
+      <div class="shrink-0 flex items-center justify-between gap-2 mb-3">
+        <h2 id="studyTitle" class="text-lg lg:text-2xl font-extrabold">Study Chart</h2>
         <button class="chip small" id="studyToggleHideBtn">Hide Answers</button>
       </div>
-      <div class="study-grid" id="studyList"></div>
-      <div class="btn-stack">
+      <div id="studyList" class="grid grid-cols-1 min-[400px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 lg:gap-3 flex-1 min-h-0 overflow-y-auto overscroll-contain content-start pr-0.5"></div>
+      <div class="shrink-0 pt-3 flex flex-col sm:flex-row gap-2 sm:max-w-md">
         <button class="btn btn-primary" id="studyStartQuizBtn">Practice Now</button>
         <button class="btn btn-secondary" id="studyBackBtn">Back to Home</button>
       </div>
     </section>
 
     <!-- QUIZ SCREEN -->
-    <section id="quizScreen" class="screen">
-      <div class="quiz-meta">
-        <span id="quizCounter">Q 1 / 10</span>
-        <span id="quizScore">Score: 0</span>
-        <span id="quizStreak">Streak: 0</span>
-        <span class="timer" id="quizTimer">00:00</span>
-      </div>
-      <div class="progress-bar">
-        <div class="progress-fill" id="quizProgressFill"></div>
-      </div>
+    <section id="quizScreen" class="screen overflow-y-auto overscroll-contain lg:px-10 lg:py-6">
+      <div class="w-full max-w-4xl mx-auto flex-1 flex flex-col min-h-0">
+        <div class="shrink-0 flex flex-wrap items-center justify-between gap-2 text-sm lg:text-base font-semibold text-slate-400 mb-2.5">
+          <span id="quizCounter">Q 1 / 10</span>
+          <span id="quizScore">Score: 0</span>
+          <span id="quizStreak">Streak: 0</span>
+          <span id="quizTimer" class="text-amber-400 tabular-nums">00:00</span>
+        </div>
+        <div class="shrink-0 w-full h-2 bg-slate-800 rounded-full overflow-hidden mb-3">
+          <div id="quizProgressFill" class="h-full bg-blue-500 transition-all duration-200" style="width:0%"></div>
+        </div>
 
-      <div class="q-wrap">
-        <div class="q-badge" id="quizBadge">PRACTICE</div>
-        <div class="q-text" id="quizQuestion">12 × 6 = ?</div>
-        <div class="q-sub" id="quizSub"></div>
-      </div>
+        <div class="my-auto py-3 text-center">
+          <div id="quizBadge" class="inline-block bg-blue-500/15 text-blue-300 px-3 py-1 rounded-full text-xs font-bold tracking-wide mb-3">PRACTICE</div>
+          <div id="quizQuestion" class="text-[clamp(2rem,7vw,4rem)] font-extrabold leading-tight break-words">12 × 6 = ?</div>
+          <div id="quizSub" class="text-sm lg:text-base text-slate-400 mt-1.5"></div>
+        </div>
 
-      <div class="answer-row" id="quizInputArea">
-        <input type="text" id="quizAnswerInput" placeholder="Answer" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
-        <button class="btn btn-primary" id="quizSubmitBtn">Check</button>
-      </div>
+        <div class="w-full max-w-xl mx-auto flex flex-col shrink-0">
+          <div id="quizInputArea" class="flex gap-2 mb-2.5">
+            <input type="text" id="quizAnswerInput" class="app-input text-center text-2xl" placeholder="Answer" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+            <button class="btn btn-primary !w-auto px-6 whitespace-nowrap" id="quizSubmitBtn">Check</button>
+          </div>
 
-      <div class="mcq-grid" id="quizMcqArea"></div>
+          <div id="quizMcqArea" class="mcq-grid grid-cols-2 gap-2.5 mb-2.5"></div>
 
-      <div class="feedback" id="quizFeedback"></div>
+          <div id="quizFeedback" class="feedback min-h-[24px] text-center font-bold text-sm lg:text-base mb-2"></div>
 
-      <button class="btn btn-primary" id="quizNextBtn" style="display:none; margin-bottom:8px; flex-shrink:0;">Next →</button>
+          <button class="btn btn-primary mb-2" id="quizNextBtn" style="display:none;">Next →</button>
 
-      <div class="numpad-toggle" id="quizNumpadToggleWrap">
-        <button id="quizNumpadToggleBtn">Show On-Screen Keypad</button>
-      </div>
+          <div id="quizNumpadToggleWrap" class="text-center mb-1.5">
+            <button id="quizNumpadToggleBtn" class="bg-transparent border-0 text-slate-400 hover:text-slate-200 text-xs underline cursor-pointer">Show On-Screen Keypad</button>
+          </div>
 
-      <div class="numpad" id="quizNumpad">
-        <button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button><button class="op-key" data-key="DEL">⌫</button>
-        <button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button><button class="op-key" data-key="/">/</button>
-        <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button><button class="op-key" data-key=".">.</button>
-        <button class="op-key" data-key="C">C</button><button data-key="0">0</button><button class="op-key" data-key="ENTER" style="grid-column: span 2; background: var(--primary); color:#fff;">OK</button>
-      </div>
+          <div id="quizNumpad" class="numpad grid-cols-4 gap-1.5 mt-1">
+            <button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button><button class="op-key" data-key="DEL">⌫</button>
+            <button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button><button class="op-key" data-key="/">/</button>
+            <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button><button class="op-key" data-key=".">.</button>
+            <button class="op-key" data-key="C">C</button><button data-key="0">0</button><button class="op-key col-span-2 !bg-blue-500 !text-white" data-key="ENTER">OK</button>
+          </div>
 
-      <div class="btn-row">
-        <button class="btn btn-secondary" id="quizPauseBtn" style="display:none;">Pause</button>
-        <button class="btn btn-danger" id="quizFinishBtn" style="display:none;">Finish</button>
-        <button class="btn btn-secondary" id="quizQuitBtn">Quit</button>
+          <div class="flex gap-2 mt-3">
+            <button class="btn btn-secondary" id="quizPauseBtn" style="display:none;">Pause</button>
+            <button class="btn btn-danger" id="quizFinishBtn" style="display:none;">Finish</button>
+            <button class="btn btn-secondary" id="quizQuitBtn">Quit</button>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- RESULTS SCREEN -->
-    <section id="resultsScreen" class="screen">
-      <h2 id="resTitle" style="text-align:center; margin-bottom:10px; flex-shrink:0;">Session Complete!</h2>
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-val" id="resScore">0 / 10</div>
-          <div class="stat-label">Score</div>
+    <section id="resultsScreen" class="screen lg:px-8 lg:py-6">
+      <h2 id="resTitle" class="shrink-0 text-center lg:text-left text-xl lg:text-2xl font-extrabold mb-3">Session Complete!</h2>
+
+      <div class="shrink-0 grid grid-cols-2 md:grid-cols-4 gap-2 lg:gap-4 mb-3">
+        <div class="bg-slate-800 rounded-xl p-3 text-center">
+          <div id="resScore" class="text-xl lg:text-2xl font-extrabold text-blue-400">0 / 10</div>
+          <div class="text-xs text-slate-400 mt-0.5">Score</div>
         </div>
-        <div class="stat-card">
-          <div class="stat-val" id="resAccuracy">0%</div>
-          <div class="stat-label">Accuracy</div>
+        <div class="bg-slate-800 rounded-xl p-3 text-center">
+          <div id="resAccuracy" class="text-xl lg:text-2xl font-extrabold text-blue-400">0%</div>
+          <div class="text-xs text-slate-400 mt-0.5">Accuracy</div>
         </div>
-        <div class="stat-card">
-          <div class="stat-val" id="resTime">0s</div>
-          <div class="stat-label">Total Time</div>
+        <div class="bg-slate-800 rounded-xl p-3 text-center">
+          <div id="resTime" class="text-xl lg:text-2xl font-extrabold text-blue-400">0s</div>
+          <div class="text-xs text-slate-400 mt-0.5">Total Time</div>
         </div>
-        <div class="stat-card">
-          <div class="stat-val" id="resSpeed">0.0s</div>
-          <div class="stat-label" id="resSpeedLabel">Avg / Question</div>
+        <div class="bg-slate-800 rounded-xl p-3 text-center">
+          <div id="resSpeed" class="text-xl lg:text-2xl font-extrabold text-blue-400">0.0s</div>
+          <div id="resSpeedLabel" class="text-xs text-slate-400 mt-0.5">Avg / Question</div>
         </div>
       </div>
 
-      <div class="review-list" id="resReviewList"></div>
+      <div id="resReviewList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2 content-start flex-1 min-h-0 overflow-y-auto overscroll-contain"></div>
 
-      <div class="btn-stack">
+      <div class="shrink-0 pt-3 flex flex-col sm:flex-row gap-2 sm:max-w-2xl">
         <button class="btn btn-primary" id="resNextTableBtn" style="display:none;">Next Table →</button>
         <button class="btn btn-primary" id="resRetryBtn">Practice Again</button>
         <button class="btn btn-secondary" id="resRetryMistakesBtn" style="display:none;">Retry Mistakes Only</button>
@@ -1346,104 +694,116 @@
     </section>
 
     <!-- MEMORY GAME: LEVEL SELECT -->
-    <section id="gameMenuScreen" class="screen">
-      <div class="mem-menu-head">
-        <h2>Memory Game</h2>
-        <p>All numbers flash for <strong>4 seconds</strong> first — memorize their positions, then match the pairs. Each match scores <strong>+1 point</strong> and grays out both boxes.</p>
-      </div>
+    <section id="gameMenuScreen" class="screen lg:px-10 lg:py-8">
+      <div class="w-full max-w-4xl mx-auto flex-1 flex flex-col min-h-0">
+        <div class="shrink-0 text-center mb-4 lg:mb-6">
+          <h2 class="text-2xl lg:text-3xl font-extrabold mb-1.5">Memory Game</h2>
+          <p class="text-sm text-slate-400 max-w-xl mx-auto leading-relaxed">
+            All numbers flash for <strong class="text-slate-200">4 seconds</strong> first — memorize their positions, then match pairs. Each match scores <strong class="text-slate-200">+1 point</strong> and grays out both boxes.
+          </p>
+        </div>
 
-      <div class="mem-levels">
-        <button class="mem-level-btn easy" data-level="low">
-          <div>
-            <div class="mem-level-title">Easy</div>
-            <div class="mem-level-sub">36 boxes · 18 random pairs</div>
-          </div>
-          <span class="mem-level-badge">6 × 6</span>
-        </button>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 lg:gap-5 flex-1 min-h-0 overflow-y-auto content-start">
+          <button class="mem-level-btn easy" data-level="low">
+            <div>
+              <div class="text-lg font-extrabold">Easy</div>
+              <div class="text-xs sm:text-sm text-slate-400 mt-0.5">36 boxes · 18 random pairs</div>
+            </div>
+            <span class="bg-slate-900 border border-slate-700 rounded-full px-3 py-1 text-sm font-extrabold whitespace-nowrap">6 × 6</span>
+          </button>
 
-        <button class="mem-level-btn medium" data-level="medium">
-          <div>
-            <div class="mem-level-title">Medium</div>
-            <div class="mem-level-sub">144 boxes · 72 random pairs</div>
-          </div>
-          <span class="mem-level-badge">12 × 12</span>
-        </button>
+          <button class="mem-level-btn medium" data-level="medium">
+            <div>
+              <div class="text-lg font-extrabold">Medium</div>
+              <div class="text-xs sm:text-sm text-slate-400 mt-0.5">144 boxes · 72 random pairs</div>
+            </div>
+            <span class="bg-slate-900 border border-slate-700 rounded-full px-3 py-1 text-sm font-extrabold whitespace-nowrap">12 × 12</span>
+          </button>
 
-        <button class="mem-level-btn hard" data-level="high">
-          <div>
-            <div class="mem-level-title">Hard</div>
-            <div class="mem-level-sub">256 boxes · 128 random pairs</div>
-          </div>
-          <span class="mem-level-badge">16 × 16</span>
-        </button>
+          <button class="mem-level-btn hard" data-level="high">
+            <div>
+              <div class="text-lg font-extrabold">Hard</div>
+              <div class="text-xs sm:text-sm text-slate-400 mt-0.5">256 boxes · 128 random pairs</div>
+            </div>
+            <span class="bg-slate-900 border border-slate-700 rounded-full px-3 py-1 text-sm font-extrabold whitespace-nowrap">16 × 16</span>
+          </button>
 
-        <button class="mem-level-btn god" data-level="god">
-          <div>
-            <div class="mem-level-title">God Level</div>
-            <div class="mem-level-sub">400 boxes · 200 random pairs</div>
-          </div>
-          <span class="mem-level-badge">20 × 20</span>
-        </button>
-      </div>
+          <button class="mem-level-btn god" data-level="god">
+            <div>
+              <div class="text-lg font-extrabold">God Level</div>
+              <div class="text-xs sm:text-sm text-slate-400 mt-0.5">400 boxes · 200 random pairs</div>
+            </div>
+            <span class="bg-slate-900 border border-slate-700 rounded-full px-3 py-1 text-sm font-extrabold whitespace-nowrap">20 × 20</span>
+          </button>
+        </div>
 
-      <div class="btn-stack">
-        <button class="btn btn-secondary" id="memMenuBackBtn">Back to MentalMath</button>
+        <div class="shrink-0 pt-3 sm:max-w-xs sm:mx-auto w-full">
+          <button class="btn btn-secondary" id="memMenuBackBtn">Back to MentalMath</button>
+        </div>
       </div>
     </section>
 
     <!-- MEMORY GAME: PLAY BOARD -->
     <section id="memPlayScreen" class="screen">
-      <div class="mem-top-bar">
-        <button class="mem-mini-btn" id="memBackLevelsBtn">← Levels</button>
-        <span class="mem-level-tag" id="memLevelTag">Easy · 6×6</span>
-        <div style="display:flex; gap:6px;">
-          <button class="mem-mini-btn" id="memZoomBtn">Zoom: Fit</button>
-          <button class="mem-mini-btn" id="memRestartBtn">Restart</button>
-        </div>
-      </div>
-
-      <div class="mem-stats">
-        <span id="memScore">Score: 0 / 18</span>
-        <span id="memMoves">Moves: 0</span>
-        <span class="mem-timer" id="memTimer">00:00</span>
-      </div>
-
-      <div class="mem-pick" id="memPick">Tap any box to reveal a number</div>
-
-      <div class="mem-board-wrap" id="memBoardWrap">
-        <div class="mem-grid" id="memGrid"></div>
-      </div>
-
-      <div class="mem-win-box" id="memWinBox">
-        <h2 id="memWinTitle">Level Cleared!</h2>
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-val" id="memWinScore">18 / 18</div>
-            <div class="stat-label">Points</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-val" id="memWinMoves">0</div>
-            <div class="stat-label">Moves</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-val" id="memWinTime">00:00</div>
-            <div class="stat-label">Time</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-val" id="memWinAcc">0%</div>
-            <div class="stat-label">Efficiency</div>
+      <!-- Controls (top strip on mobile, left sidebar on laptop) -->
+      <aside class="shrink-0 flex flex-col gap-2 mb-2 lg:mb-0 lg:w-72 lg:border-r lg:border-slate-700 lg:bg-slate-950/25 lg:p-5 lg:gap-4">
+        <div class="flex items-center justify-between gap-1.5 lg:flex-wrap">
+          <button id="memBackLevelsBtn" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 rounded-lg px-2.5 py-1.5 text-xs font-bold cursor-pointer whitespace-nowrap">← Levels</button>
+          <span id="memLevelTag" class="bg-blue-500/15 text-blue-300 rounded-full px-2.5 py-1 text-xs font-extrabold whitespace-nowrap lg:order-first lg:w-full lg:text-center lg:text-sm lg:py-1.5">Easy · 6×6</span>
+          <div class="flex gap-1.5 lg:w-full">
+            <button id="memZoomBtn" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 rounded-lg px-2.5 py-1.5 text-xs font-bold cursor-pointer whitespace-nowrap lg:flex-1">Zoom: Fit</button>
+            <button id="memRestartBtn" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 rounded-lg px-2.5 py-1.5 text-xs font-bold cursor-pointer whitespace-nowrap lg:flex-1">Restart</button>
           </div>
         </div>
-        <div class="btn-stack">
-          <button class="btn btn-primary" id="memWinAgainBtn">Play Again</button>
-          <button class="btn btn-secondary" id="memWinLevelsBtn">Choose Level</button>
+
+        <div class="flex justify-between items-center gap-2 text-xs font-bold text-slate-400 px-0.5 lg:flex-col lg:items-stretch lg:gap-2.5 lg:text-sm lg:px-0">
+          <span id="memScore" class="lg:bg-slate-800 lg:border lg:border-slate-700 lg:rounded-xl lg:px-3.5 lg:py-2.5 lg:text-slate-100">Score: 0 / 18</span>
+          <span id="memMoves" class="lg:bg-slate-800 lg:border lg:border-slate-700 lg:rounded-xl lg:px-3.5 lg:py-2.5 lg:text-slate-100">Moves: 0</span>
+          <span id="memTimer" class="text-amber-400 tabular-nums lg:bg-slate-800 lg:border lg:border-slate-700 lg:rounded-xl lg:px-3.5 lg:py-2.5">00:00</span>
+        </div>
+
+        <div id="memPick" class="mem-pick bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-center text-xs sm:text-sm font-bold truncate lg:whitespace-normal lg:p-3">
+          Tap any box to reveal a number
+        </div>
+      </aside>
+
+      <!-- Full-Height Board Stage -->
+      <div class="flex-1 min-w-0 min-h-0 flex flex-col lg:p-5">
+        <div id="memBoardWrap" class="flex-1 min-h-0 overflow-auto overscroll-contain flex p-0.5">
+          <div id="memGrid" class="grid m-auto shrink-0"></div>
+        </div>
+
+        <div id="memWinBox" class="mem-win-box flex-1 min-h-0 flex-col justify-center gap-4 p-4 max-w-2xl mx-auto w-full">
+          <h2 id="memWinTitle" class="text-center text-2xl lg:text-3xl font-extrabold text-green-400">Level Cleared!</h2>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+            <div class="bg-slate-800 rounded-xl p-3 text-center">
+              <div id="memWinScore" class="text-xl lg:text-2xl font-extrabold text-blue-400">18 / 18</div>
+              <div class="text-xs text-slate-400 mt-0.5">Points</div>
+            </div>
+            <div class="bg-slate-800 rounded-xl p-3 text-center">
+              <div id="memWinMoves" class="text-xl lg:text-2xl font-extrabold text-blue-400">0</div>
+              <div class="text-xs text-slate-400 mt-0.5">Moves</div>
+            </div>
+            <div class="bg-slate-800 rounded-xl p-3 text-center">
+              <div id="memWinTime" class="text-xl lg:text-2xl font-extrabold text-blue-400">00:00</div>
+              <div class="text-xs text-slate-400 mt-0.5">Time</div>
+            </div>
+            <div class="bg-slate-800 rounded-xl p-3 text-center">
+              <div id="memWinAcc" class="text-xl lg:text-2xl font-extrabold text-blue-400">0%</div>
+              <div class="text-xs text-slate-400 mt-0.5">Efficiency</div>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2 sm:max-w-md sm:mx-auto w-full">
+            <button class="btn btn-primary" id="memWinAgainBtn">Play Again</button>
+            <button class="btn btn-secondary" id="memWinLevelsBtn">Choose Level</button>
+          </div>
         </div>
       </div>
     </section>
   </div>
 
   <script>
-    // --- HIGH-FREQUENCY PERCENTAGE <-> FRACTION DATA (37 pairs) ---
+    // --- DATA ---
     const PCT_FRAC_DATA = [
       { frac: "1/2",  n: 1, d: 2,  pct: "50%",               pctVal: 50 },
       { frac: "1/3",  n: 1, d: 3,  pct: "33.33% (33⅓%)",     pctVal: 33.33 },
@@ -1500,7 +860,7 @@
       { mult: 2.6, label: "2.6×" }
     ];
 
-    // --- APP STATE ---
+    // --- STATE ---
     const config = {
       drillMinutes: 10,
       drillCats: new Set(["arith", "sq", "cube", "pct"]),
@@ -1536,54 +896,20 @@
 
     let soundOn = true;
     let audioCtx = null;
-
-    // Remember on-screen keypad preference across MCQ & sessions
     let numpadEnabled = false;
-    try {
-      numpadEnabled = localStorage.getItem("mm_numpad") === "1";
-    } catch (_) {}
+    try { numpadEnabled = localStorage.getItem("mm_numpad") === "1"; } catch (_) {}
 
-    // Session state
     let session = {
-      isSprint: false,
-      activeTableNum: null,
-      questions: [],
-      index: 0,
-      score: 0,
-      streak: 0,
-      results: [],
-      awaitingNext: false,
-      paused: false,
-      startTime: 0,
-      elapsedBeforePause: 0,
-      totalSprintMs: 0,
-      remainingMs: 0,
-      timerId: null,
-      autoNextId: null,
-      retryFn: null,
-      studyQuizFn: null,
-      studyRows: [],
-      studyHidden: false
+      isSprint: false, activeTableNum: null, questions: [], index: 0, score: 0, streak: 0,
+      results: [], awaitingNext: false, paused: false, startTime: 0, elapsedBeforePause: 0,
+      totalSprintMs: 0, remainingMs: 0, timerId: null, autoNextId: null,
+      retryFn: null, studyQuizFn: null, studyRows: [], studyHidden: false
     };
 
-    // Memory Game state
     let mem = {
-      levelKey: "low",
-      size: 6,
-      totalPairs: 18,
-      tiles: [],
-      firstIdx: null,
-      secondIdx: null,
-      score: 0,
-      moves: 0,
-      startTime: 0,
-      timerId: null,
-      previewTimer: null,
-      previewEnd: 0,
-      previewing: false,
-      hideTimer: null,
-      zoomIdx: 0,
-      active: false
+      levelKey: "low", size: 6, totalPairs: 18, tiles: [], firstIdx: null, secondIdx: null,
+      score: 0, moves: 0, startTime: 0, timerId: null, previewTimer: null,
+      previewEnd: 0, previewing: false, hideTimer: null, zoomIdx: 0, active: false
     };
 
     // --- DOM ---
@@ -1609,19 +935,15 @@
       const inGame = name === "gameMenu" || name === "memPlay";
       headerGameBtn.textContent = inGame ? "← Math" : "Game";
       headerGameBtn.classList.toggle("in-game", inGame);
-      appRoot.classList.toggle("game-wide", name === "memPlay");
       appRoot.classList.toggle("game-play-pad", name === "memPlay");
     };
 
     headerGameBtn.addEventListener("click", () => {
       const inGame = screens.gameMenu.classList.contains("active") || screens.memPlay.classList.contains("active");
       if (inGame) {
-        clearMemoryTimers();
-        mem.active = false;
-        showScreen("home");
+        clearMemoryTimers(); mem.active = false; showScreen("home");
       } else {
-        clearTimers();
-        showScreen("gameMenu");
+        clearTimers(); showScreen("gameMenu");
       }
     });
 
@@ -1629,13 +951,10 @@
       const toggleBtn = document.getElementById("quizNumpadToggleBtn");
       const toggleWrap = document.getElementById("quizNumpadToggleWrap");
       if (!q || q.type === "mcq") {
-        quizNumpad.classList.remove("show");
-        toggleWrap.style.display = "none";
-        return;
+        quizNumpad.classList.remove("show"); toggleWrap.style.display = "none"; return;
       }
       if (q.checkType === "letter") {
-        quizNumpad.classList.remove("show");
-        toggleWrap.style.display = "none";
+        quizNumpad.classList.remove("show"); toggleWrap.style.display = "none";
         quizAnswerInput.readOnly = false;
         quizAnswerInput.setAttribute("inputmode", "text");
         quizAnswerInput.setAttribute("autocapitalize", "characters");
@@ -1677,25 +996,22 @@
       return a;
     };
     const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
-    const fmtClock = (totalSec) => {
-      const s = Math.max(0, Math.floor(totalSec));
-      return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+    const fmtClock = (s) => {
+      const t = Math.max(0, Math.floor(s));
+      return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0");
     };
 
     function randNDigits(d) {
       if (d === 1) return rand(2, 9);
-      const min = Math.pow(10, d - 1);
-      const max = Math.pow(10, d) - 1;
+      const min = Math.pow(10, d - 1), max = Math.pow(10, d) - 1;
       let n = rand(min, max);
       if (n % 10 === 0) n += rand(1, 9);
-      if (n > max) n = max;
-      return n;
+      return n > max ? max : n;
     }
 
     function parseFixedNums(raw) {
-      const parts = String(raw || "").split(/[\s,;]+/).filter(Boolean);
       const out = [];
-      for (const p of parts) {
+      for (const p of String(raw || "").split(/[\s,;]+/).filter(Boolean)) {
         if (!/^\d+$/.test(p)) continue;
         const n = parseInt(p, 10);
         if (n >= 1 && n <= 99999 && !out.includes(n)) out.push(n);
@@ -1705,9 +1021,8 @@
 
     function makeMirrorPair(d) {
       const effD = d === "mixed" ? (Math.random() < 0.7 ? 2 : 3) : Number(d);
-      const min = Math.pow(10, effD - 1);
-      const max = Math.pow(10, effD) - 1;
-      for (let tries = 0; tries < 200; tries++) {
+      const min = Math.pow(10, effD - 1), max = Math.pow(10, effD) - 1;
+      for (let i = 0; i < 200; i++) {
         const a = rand(min, max);
         if (a % 10 === 0) continue;
         const b = Number(String(a).split("").reverse().join(""));
@@ -1729,9 +1044,7 @@
     function smallestFactor(n) {
       if (n < 2) return null;
       if (n % 2 === 0) return 2;
-      for (let i = 3; i * i <= n; i += 2) {
-        if (n % i === 0) return i;
-      }
+      for (let i = 3; i * i <= n; i += 2) if (n % i === 0) return i;
       return n;
     }
 
@@ -1744,9 +1057,7 @@
 
     function getPrimesInRange(min, max) {
       const res = [];
-      for (let n = Math.max(2, min); n <= max; n++) {
-        if (isPrime(n)) res.push(n);
-      }
+      for (let n = Math.max(2, min); n <= max; n++) if (isPrime(n)) res.push(n);
       return res;
     }
 
@@ -1765,16 +1076,12 @@
           audioCtx = new AC();
         }
         if (audioCtx.state === "suspended") audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.value = freq;
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = type; osc.frequency.value = freq;
         gain.gain.setValueAtTime(0.11, audioCtx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + dur);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + dur);
       } catch (_) {}
     }
 
@@ -1783,7 +1090,7 @@
       e.target.textContent = `Sound: ${soundOn ? "ON" : "OFF"}`;
     });
 
-    // --- TABS & CHIP WIRING ---
+    // --- TABS & CHIPS ---
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
@@ -1793,29 +1100,27 @@
       });
     });
 
-    function bindSingleSelect(containerId, onSelect) {
-      const box = document.getElementById(containerId);
-      box.querySelectorAll(".chip").forEach((chip) => {
-        chip.addEventListener("click", () => {
-          box.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
-          chip.classList.add("active");
-          onSelect(chip.dataset.val);
+    function bindSingleSelect(id, cb) {
+      const box = document.getElementById(id);
+      box.querySelectorAll(".chip").forEach((c) => {
+        c.addEventListener("click", () => {
+          box.querySelectorAll(".chip").forEach((x) => x.classList.remove("active"));
+          c.classList.add("active");
+          cb(c.dataset.val);
         });
       });
     }
 
-    function bindMultiSelect(containerId, setRef) {
-      const box = document.getElementById(containerId);
-      box.querySelectorAll(".chip").forEach((chip) => {
-        chip.addEventListener("click", () => {
-          const val = chip.dataset.val;
-          if (setRef.has(val)) {
+    function bindMultiSelect(id, setRef) {
+      const box = document.getElementById(id);
+      box.querySelectorAll(".chip").forEach((c) => {
+        c.addEventListener("click", () => {
+          const v = c.dataset.val;
+          if (setRef.has(v)) {
             if (setRef.size === 1) return;
-            setRef.delete(val);
-            chip.classList.remove("active");
+            setRef.delete(v); c.classList.remove("active");
           } else {
-            setRef.add(val);
-            chip.classList.add("active");
+            setRef.add(v); c.classList.add("active");
           }
         });
       });
@@ -1823,13 +1128,10 @@
 
     bindSingleSelect("drillDurationChips", (v) => (config.drillMinutes = Number(v)));
     bindMultiSelect("drillCatChips", config.drillCats);
-
     bindMultiSelect("arithOpChips", config.arithOps);
     bindSingleSelect("arithDiffChips", (v) => (config.arithDiff = v));
     bindSingleSelect("arithCountChips", (v) => (config.arithCount = Number(v)));
-
     bindSingleSelect("tableRangeChips", (v) => (config.tableMax = Number(v)));
-
     bindSingleSelect("pfDirChips", (v) => (config.pfDir = v));
     bindSingleSelect("pfModeChips", (v) => (config.pfMode = v));
     bindSingleSelect("pfCountChips", (v) => (config.pfCount = Number(v)));
@@ -1840,36 +1142,25 @@
 
     function getValidFixedNums() {
       const parsed = parseFixedNums(mulFixedInput.value);
-      if (parsed.length > 0) {
-        config.mulFixedNums = parsed;
-      } else if (config.mulFixedNums.length === 0) {
-        config.mulFixedNums = [11];
-      }
+      if (parsed.length > 0) config.mulFixedNums = parsed;
+      else if (config.mulFixedNums.length === 0) config.mulFixedNums = [11];
       return config.mulFixedNums;
     }
 
     function syncMulFixedChips(nums) {
       const set = new Set(nums);
-      mulFixedQuickChips.querySelectorAll(".chip").forEach((c) => {
-        c.classList.toggle("active", set.has(Number(c.textContent)));
-      });
+      mulFixedQuickChips.querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", set.has(Number(c.textContent))));
     }
 
     function updateMulPreview() {
       const prev = document.getElementById("mulDigitsPreview");
-      const a1 = randNDigits(config.mulLeftDigits);
-      const b1 = randNDigits(config.mulRightDigits);
-      let a2 = randNDigits(config.mulLeftDigits);
-      let b2 = randNDigits(config.mulRightDigits);
+      const a1 = randNDigits(config.mulLeftDigits), b1 = randNDigits(config.mulRightDigits);
+      let a2 = randNDigits(config.mulLeftDigits), b2 = randNDigits(config.mulRightDigits);
       if (a2 === a1 && b2 === b1) a2 = randNDigits(config.mulLeftDigits);
       prev.textContent = "Example: ";
-      const s1 = document.createElement("strong");
-      s1.textContent = `${a1} × ${b1}`;
-      const s2 = document.createElement("strong");
-      s2.textContent = `${a2} × ${b2}`;
-      prev.appendChild(s1);
-      prev.appendChild(document.createTextNode(", "));
-      prev.appendChild(s2);
+      const s1 = document.createElement("strong"); s1.className = "text-slate-50"; s1.textContent = `${a1} × ${b1}`;
+      const s2 = document.createElement("strong"); s2.className = "text-slate-50"; s2.textContent = `${a2} × ${b2}`;
+      prev.appendChild(s1); prev.appendChild(document.createTextNode(", ")); prev.appendChild(s2);
     }
 
     function syncMulUI() {
@@ -1877,7 +1168,6 @@
       document.getElementById("mulDigitsWrap").style.display = m === "digits" ? "block" : "none";
       document.getElementById("mulFixedWrap").style.display = m === "fixed" ? "block" : "none";
       document.getElementById("mulMirrorWrap").style.display = m === "mirror" ? "block" : "none";
-
       const startBtn = document.getElementById("startMulQuizBtn");
       const drillChip = document.getElementById("drillMulChip");
 
@@ -1905,34 +1195,24 @@
       btn.addEventListener("click", () => {
         const nums = parseFixedNums(mulFixedInput.value);
         const idx = nums.indexOf(num);
-        if (idx >= 0) {
-          if (nums.length === 1) return;
-          nums.splice(idx, 1);
-        } else {
-          nums.push(num);
-        }
+        if (idx >= 0) { if (nums.length === 1) return; nums.splice(idx, 1); }
+        else nums.push(num);
         config.mulFixedNums = nums;
         mulFixedInput.value = nums.join(", ");
-        syncMulFixedChips(nums);
-        syncMulUI();
+        syncMulFixedChips(nums); syncMulUI();
       });
       mulFixedQuickChips.appendChild(btn);
     });
-
     mulFixedInput.addEventListener("input", () => {
       const nums = parseFixedNums(mulFixedInput.value);
       if (nums.length > 0) config.mulFixedNums = nums;
-      syncMulFixedChips(nums);
-      syncMulUI();
+      syncMulFixedChips(nums); syncMulUI();
     });
-
     mulFixedInput.addEventListener("blur", () => {
       const nums = getValidFixedNums();
       mulFixedInput.value = nums.join(", ");
-      syncMulFixedChips(nums);
-      syncMulUI();
+      syncMulFixedChips(nums); syncMulUI();
     });
-
     bindSingleSelect("mulModeChips", (v) => { config.mulMode = v; syncMulUI(); });
     bindSingleSelect("mulLeftDigitsChips", (v) => { config.mulLeftDigits = Number(v); syncMulUI(); });
     bindSingleSelect("mulRightDigitsChips", (v) => { config.mulRightDigits = Number(v); syncMulUI(); });
@@ -1941,14 +1221,12 @@
     bindSingleSelect("mulCountChips", (v) => { config.mulCount = Number(v); syncMulUI(); });
     syncMulUI();
 
-    // --- ALPHABETICAL PLACE VALUE UI ---
+    // --- ALPHA UI ---
     const ALPHA_DIR_LABELS = { fwd: "Fwd", rev: "Rev", opp: "Opp", mixed: "Mixed" };
     function syncAlphaUI() {
       document.getElementById("alphaAskWrap").style.display = config.alphaDir === "opp" ? "none" : "block";
-      document.getElementById("startAlphaQuizBtn").textContent =
-        `Start A–Z Quiz (${config.alphaCount} Questions)`;
-      document.getElementById("drillAlphaChip").textContent =
-        `A–Z Value (${ALPHA_DIR_LABELS[config.alphaDir]})`;
+      document.getElementById("startAlphaQuizBtn").textContent = `Start A–Z Quiz (${config.alphaCount} Questions)`;
+      document.getElementById("drillAlphaChip").textContent = `A–Z Value (${ALPHA_DIR_LABELS[config.alphaDir]})`;
     }
     bindSingleSelect("alphaDirChips", (v) => { config.alphaDir = v; syncAlphaUI(); });
     bindSingleSelect("alphaAskChips", (v) => (config.alphaAsk = v));
@@ -1960,39 +1238,28 @@
     const primeMinInput = document.getElementById("primeMinInput");
     const primeMaxInput = document.getElementById("primeMaxInput");
     function updatePrimeLabels() {
-      document.getElementById("drillPrimeChip").textContent =
-        `Primes (${config.primeMin}–${config.primeMax})`;
+      document.getElementById("drillPrimeChip").textContent = `Primes (${config.primeMin}–${config.primeMax})`;
     }
     function syncPrimeUI() {
-      primeMinInput.value = config.primeMin;
-      primeMaxInput.value = config.primeMax;
+      primeMinInput.value = config.primeMin; primeMaxInput.value = config.primeMax;
       document.querySelectorAll("#primePresetChips .chip").forEach((c) => {
         c.classList.toggle("active", config.primeMin === 1 && Number(c.dataset.val) === config.primeMax);
       });
       updatePrimeLabels();
     }
     function normalizePrimeInputs() {
-      let a = parseInt(primeMinInput.value, 10);
-      let b = parseInt(primeMaxInput.value, 10);
+      let a = parseInt(primeMinInput.value, 10), b = parseInt(primeMaxInput.value, 10);
       if (isNaN(a) || a < 1) a = 1;
       if (isNaN(b) || b < 2) b = 100;
-      a = Math.min(a, 1000);
-      b = Math.min(b, 1000);
+      a = Math.min(a, 1000); b = Math.min(b, 1000);
       if (a > b) [a, b] = [b, a];
-      if (a === b) {
-        if (b < 1000) b = Math.min(1000, a + 1);
-        else a = b - 1;
-      }
-      config.primeMin = a;
-      config.primeMax = b;
-      syncPrimeUI();
+      if (a === b) { if (b < 1000) b = Math.min(1000, a + 1); else a = b - 1; }
+      config.primeMin = a; config.primeMax = b; syncPrimeUI();
     }
     function onPrimeRangeInput() {
-      const a = parseInt(primeMinInput.value, 10);
-      const b = parseInt(primeMaxInput.value, 10);
+      const a = parseInt(primeMinInput.value, 10), b = parseInt(primeMaxInput.value, 10);
       if (isNaN(a) || isNaN(b) || a < 1 || b < 2 || a > 1000 || b > 1000 || a === b) return;
-      config.primeMin = Math.min(a, b);
-      config.primeMax = Math.max(a, b);
+      config.primeMin = Math.min(a, b); config.primeMax = Math.max(a, b);
       document.querySelectorAll("#primePresetChips .chip").forEach((c) => {
         c.classList.toggle("active", config.primeMin === 1 && Number(c.dataset.val) === config.primeMax);
       });
@@ -2003,118 +1270,74 @@
     primeMinInput.addEventListener("blur", normalizePrimeInputs);
     primeMaxInput.addEventListener("blur", normalizePrimeInputs);
     bindSingleSelect("primeModeChips", (v) => (config.primeMode = v));
-    bindSingleSelect("primePresetChips", (v) => {
-      config.primeMin = 1;
-      config.primeMax = Number(v);
-      syncPrimeUI();
-    });
+    bindSingleSelect("primePresetChips", (v) => { config.primeMin = 1; config.primeMax = Number(v); syncPrimeUI(); });
     bindSingleSelect("primeCountChips", (v) => (config.primeCount = Number(v)));
     syncPrimeUI();
 
-    // --- SQUARES & CUBES CUSTOM RANGE SYNC ---
+    // --- SQUARES & CUBES UI ---
     const scSqMinInput = document.getElementById("scSqMinInput");
     const scSqMaxInput = document.getElementById("scSqMaxInput");
     const scCubeMinInput = document.getElementById("scCubeMinInput");
     const scCubeMaxInput = document.getElementById("scCubeMaxInput");
 
     function getScRangeTotal() {
-      const sqCount = config.scSqMax - config.scSqMin + 1;
-      const cubeCount = config.scCubeMax - config.scCubeMin + 1;
-      if (config.scType === "sq") return sqCount;
-      if (config.scType === "cube") return cubeCount;
-      return sqCount + cubeCount;
+      const sq = config.scSqMax - config.scSqMin + 1;
+      const cu = config.scCubeMax - config.scCubeMin + 1;
+      return config.scType === "sq" ? sq : config.scType === "cube" ? cu : sq + cu;
     }
 
     function updateScLabels() {
       const total = getScRangeTotal();
-      document.getElementById("startScQuizBtn").textContent =
-        `Start Quiz (${total} ${total === 1 ? "Question" : "Questions"})`;
-      document.getElementById("drillSqChip").textContent =
-        `Squares (${config.scSqMin}–${config.scSqMax})`;
-      document.getElementById("drillCubeChip").textContent =
-        `Cubes (${config.scCubeMin}–${config.scCubeMax})`;
+      document.getElementById("startScQuizBtn").textContent = `Start Quiz (${total} ${total === 1 ? "Question" : "Questions"})`;
+      document.getElementById("drillSqChip").textContent = `Squares (${config.scSqMin}–${config.scSqMax})`;
+      document.getElementById("drillCubeChip").textContent = `Cubes (${config.scCubeMin}–${config.scCubeMax})`;
     }
 
     function syncScUI() {
       const v = config.scType;
       document.getElementById("sqMaxWrap").style.display = v === "cube" ? "none" : "block";
       document.getElementById("cubeMaxWrap").style.display = v === "sq" ? "none" : "block";
-
-      scSqMinInput.value = config.scSqMin;
-      scSqMaxInput.value = config.scSqMax;
-      scCubeMinInput.value = config.scCubeMin;
-      scCubeMaxInput.value = config.scCubeMax;
-
-      document.querySelectorAll("#scSqMaxChips .chip").forEach((c) => {
-        c.classList.toggle("active", config.scSqMin === 1 && Number(c.dataset.val) === config.scSqMax);
-      });
-      document.querySelectorAll("#scCubeMaxChips .chip").forEach((c) => {
-        c.classList.toggle("active", config.scCubeMin === 1 && Number(c.dataset.val) === config.scCubeMax);
-      });
-
+      scSqMinInput.value = config.scSqMin; scSqMaxInput.value = config.scSqMax;
+      scCubeMinInput.value = config.scCubeMin; scCubeMaxInput.value = config.scCubeMax;
+      document.querySelectorAll("#scSqMaxChips .chip").forEach((c) => c.classList.toggle("active", config.scSqMin === 1 && Number(c.dataset.val) === config.scSqMax));
+      document.querySelectorAll("#scCubeMaxChips .chip").forEach((c) => c.classList.toggle("active", config.scCubeMin === 1 && Number(c.dataset.val) === config.scCubeMax));
       updateScLabels();
     }
 
-    function bindRangeInputs(minEl, maxEl, minKey, maxKey, chipContainerId, defaultMax, limit) {
+    function bindRangeInputs(minEl, maxEl, minKey, maxKey, chipId, defaultMax, limit) {
       const onInput = () => {
-        const a = parseInt(minEl.value, 10);
-        const b = parseInt(maxEl.value, 10);
+        const a = parseInt(minEl.value, 10), b = parseInt(maxEl.value, 10);
         if (isNaN(a) || isNaN(b) || a < 1 || b < 1 || a > limit || b > limit) return;
-        const lo = Math.min(a, b);
-        const hi = Math.max(a, b);
-        config[minKey] = lo;
-        config[maxKey] = hi;
-        document.querySelectorAll(`#${chipContainerId} .chip`).forEach((c) => {
-          c.classList.toggle("active", lo === 1 && Number(c.dataset.val) === hi);
-        });
+        const lo = Math.min(a, b), hi = Math.max(a, b);
+        config[minKey] = lo; config[maxKey] = hi;
+        document.querySelectorAll(`#${chipId} .chip`).forEach((c) => c.classList.toggle("active", lo === 1 && Number(c.dataset.val) === hi));
         updateScLabels();
       };
-
       const normalize = () => {
-        let a = parseInt(minEl.value, 10);
-        let b = parseInt(maxEl.value, 10);
+        let a = parseInt(minEl.value, 10), b = parseInt(maxEl.value, 10);
         if (isNaN(a) || a < 1) a = 1;
         if (isNaN(b) || b < 1) b = defaultMax;
-        a = Math.min(a, limit);
-        b = Math.min(b, limit);
+        a = Math.min(a, limit); b = Math.min(b, limit);
         if (a > b) [a, b] = [b, a];
-        config[minKey] = a;
-        config[maxKey] = b;
-        syncScUI();
+        config[minKey] = a; config[maxKey] = b; syncScUI();
       };
-
-      minEl.addEventListener("input", onInput);
-      maxEl.addEventListener("input", onInput);
-      minEl.addEventListener("blur", normalize);
-      maxEl.addEventListener("blur", normalize);
+      minEl.addEventListener("input", onInput); maxEl.addEventListener("input", onInput);
+      minEl.addEventListener("blur", normalize); maxEl.addEventListener("blur", normalize);
       return normalize;
     }
 
     const normalizeSqRange = bindRangeInputs(scSqMinInput, scSqMaxInput, "scSqMin", "scSqMax", "scSqMaxChips", 30, 999);
     const normalizeCubeRange = bindRangeInputs(scCubeMinInput, scCubeMaxInput, "scCubeMin", "scCubeMax", "scCubeMaxChips", 15, 100);
-
-    function normalizeScInputs() {
+    const normalizeScInputs = () => {
       if (config.scType === "sq" || config.scType === "mixed") normalizeSqRange();
       if (config.scType === "cube" || config.scType === "mixed") normalizeCubeRange();
-    }
-
-    bindSingleSelect("scTypeChips", (v) => {
-      config.scType = v;
-      syncScUI();
-    });
-    bindSingleSelect("scSqMaxChips", (v) => {
-      config.scSqMin = 1;
-      config.scSqMax = Number(v);
-      syncScUI();
-    });
-    bindSingleSelect("scCubeMaxChips", (v) => {
-      config.scCubeMin = 1;
-      config.scCubeMax = Number(v);
-      syncScUI();
-    });
+    };
+    bindSingleSelect("scTypeChips", (v) => { config.scType = v; syncScUI(); });
+    bindSingleSelect("scSqMaxChips", (v) => { config.scSqMin = 1; config.scSqMax = Number(v); syncScUI(); });
+    bindSingleSelect("scCubeMaxChips", (v) => { config.scCubeMin = 1; config.scCubeMax = Number(v); syncScUI(); });
     syncScUI();
 
-    // Quick pick chips for Tables (2 to 20)
+    // --- TABLES UI ---
     const tableInput = document.getElementById("tableInput");
     const tableQuickChips = document.getElementById("tableQuickChips");
     for (let i = 2; i <= 20; i++) {
@@ -2122,8 +1345,7 @@
       btn.className = "chip small" + (i === 12 ? " active" : "");
       btn.textContent = i;
       btn.addEventListener("click", () => {
-        tableInput.value = i;
-        config.tableNum = i;
+        tableInput.value = i; config.tableNum = i;
         tableQuickChips.querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", Number(c.textContent) === i));
       });
       tableQuickChips.appendChild(btn);
@@ -2132,14 +1354,11 @@
       const val = parseInt(tableInput.value, 10);
       tableQuickChips.querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", Number(c.textContent) === val));
     });
-
     function getValidTableNum() {
       let val = parseInt(tableInput.value, 10);
       if (isNaN(val) || val < 1) val = 1;
       if (val > 999) val = 999;
-      tableInput.value = val;
-      config.tableNum = val;
-      return val;
+      tableInput.value = val; config.tableNum = val; return val;
     }
 
     // --- QUESTION GENERATORS ---
@@ -2149,234 +1368,113 @@
       if (op === "+" || op === "-") {
         const max = diff === "easy" ? 50 : diff === "medium" ? 199 : 999;
         const min = diff === "easy" ? 5 : diff === "medium" ? 15 : 100;
-        a = rand(min, max);
-        b = rand(min, max);
+        a = rand(min, max); b = rand(min, max);
         if (op === "-" && b > a) [a, b] = [b, a];
-        ans = op === "+" ? a + b : a - b;
-        sym = op === "+" ? "+" : "−";
+        ans = op === "+" ? a + b : a - b; sym = op === "+" ? "+" : "−";
       } else if (op === "*") {
         if (diff === "easy") { a = rand(2, 12); b = rand(2, 12); }
         else if (diff === "medium") { a = rand(6, 25); b = rand(2, 15); }
         else { a = rand(12, 49); b = rand(6, 25); }
-        ans = a * b;
-        sym = "×";
+        ans = a * b; sym = "×";
       } else {
         if (diff === "easy") { b = rand(2, 10); ans = rand(2, 12); }
         else if (diff === "medium") { b = rand(3, 15); ans = rand(4, 25); }
         else { b = rand(6, 24); ans = rand(11, 49); }
-        a = b * ans;
-        sym = "÷";
+        a = b * ans; sym = "÷";
       }
-      return {
-        badge: "ARITHMETIC",
-        prompt: `${a} ${sym} ${b} = ?`,
-        sub: "",
-        answerDisplay: String(ans),
-        checkType: "number",
-        answerNum: ans,
-        type: "input",
-        inputMode: "numeric"
-      };
+      return { badge: "ARITHMETIC", prompt: `${a} ${sym} ${b} = ?`, sub: "", answerDisplay: String(ans), checkType: "number", answerNum: ans, type: "input", inputMode: "numeric" };
     }
 
     function buildMulQuestions(count) {
-      const qs = [];
-      const seen = new Set();
-      const isMirror = config.mulMode === "mirror";
-      const isFixed = config.mulMode === "fixed";
+      const qs = [], seen = new Set();
+      const isMirror = config.mulMode === "mirror", isFixed = config.mulMode === "fixed";
       const fixedPool = isFixed ? getValidFixedNums() : [];
-
       for (let i = 0; i < count; i++) {
         let a, b, badge;
-        for (let tries = 0; tries < 80; tries++) {
-          if (config.mulMode === "digits") {
-            a = randNDigits(config.mulLeftDigits);
-            b = randNDigits(config.mulRightDigits);
-            badge = `${config.mulLeftDigits}D × ${config.mulRightDigits}D`;
-          } else if (isFixed) {
-            a = randNDigits(config.mulFixedOtherDigits);
-            b = pick(fixedPool);
-            badge = `CUSTOM × ${b}`;
-          } else {
-            [a, b] = makeMirrorPair(config.mulMirrorDigits);
-            badge = "MIRROR ×";
-          }
-          const key = isMirror
-            ? `${Math.min(a, b)}x${Math.max(a, b)}`
-            : `${a}x${b}`;
-          if (!seen.has(key)) {
-            seen.add(key);
-            break;
-          }
-          if (tries === 79) {
-            seen.clear();
-            seen.add(key);
-          }
+        for (let t = 0; t < 80; t++) {
+          if (config.mulMode === "digits") { a = randNDigits(config.mulLeftDigits); b = randNDigits(config.mulRightDigits); badge = `${config.mulLeftDigits}D × ${config.mulRightDigits}D`; }
+          else if (isFixed) { a = randNDigits(config.mulFixedOtherDigits); b = pick(fixedPool); badge = `CUSTOM × ${b}`; }
+          else { [a, b] = makeMirrorPair(config.mulMirrorDigits); badge = "MIRROR ×"; }
+          const key = isMirror ? `${Math.min(a, b)}x${Math.max(a, b)}` : `${a}x${b}`;
+          if (!seen.has(key)) { seen.add(key); break; }
+          if (t === 79) { seen.clear(); seen.add(key); }
         }
         const ans = a * b;
-        qs.push({
-          badge,
-          prompt: `${a} × ${b} = ?`,
-          sub: "",
-          answerDisplay: String(ans),
-          checkType: "number",
-          answerNum: ans,
-          type: "input",
-          inputMode: "numeric"
-        });
+        qs.push({ badge, prompt: `${a} × ${b} = ?`, sub: "", answerDisplay: String(ans), checkType: "number", answerNum: ans, type: "input", inputMode: "numeric" });
       }
       return qs;
     }
 
-    function makeTableQ(t, m) {
-      return {
-        badge: `TABLE OF ${t}`,
-        prompt: `${t} × ${m} = ?`,
-        sub: "",
-        answerDisplay: String(t * m),
-        checkType: "number",
-        answerNum: t * m,
-        type: "input",
-        inputMode: "numeric"
-      };
-    }
-
-    function makeSquareQ(n) {
-      return {
-        badge: "SQUARE",
-        prompt: `${n}² = ?`,
-        sub: `${n} × ${n}`,
-        answerDisplay: String(n * n),
-        checkType: "number",
-        answerNum: n * n,
-        type: "input",
-        inputMode: "numeric"
-      };
-    }
-
-    function makeCubeQ(n) {
-      return {
-        badge: "CUBE",
-        prompt: `${n}³ = ?`,
-        sub: `${n} × ${n} × ${n}`,
-        answerDisplay: String(n * n * n),
-        checkType: "number",
-        answerNum: n * n * n,
-        type: "input",
-        inputMode: "numeric"
-      };
-    }
+    const makeTableQ = (t, m) => ({ badge: `TABLE OF ${t}`, prompt: `${t} × ${m} = ?`, sub: "", answerDisplay: String(t * m), checkType: "number", answerNum: t * m, type: "input", inputMode: "numeric" });
+    const makeSquareQ = (n) => ({ badge: "SQUARE", prompt: `${n}² = ?`, sub: `${n} × ${n}`, answerDisplay: String(n * n), checkType: "number", answerNum: n * n, type: "input", inputMode: "numeric" });
+    const makeCubeQ = (n) => ({ badge: "CUBE", prompt: `${n}³ = ?`, sub: `${n} × ${n} × ${n}`, answerDisplay: String(n * n * n), checkType: "number", answerNum: n * n * n, type: "input", inputMode: "numeric" });
 
     function makePctFracQ(item, dir, mode) {
-      const isPctToFrac = dir === "pct2frac";
-      const distractors = shuffle(PCT_FRAC_DATA.filter((x) => x.frac !== item.frac)).slice(0, 3);
-      const options = isPctToFrac
-        ? shuffle([item.frac, ...distractors.map((d) => d.frac)])
-        : shuffle([item.pct, ...distractors.map((d) => d.pct)]);
-
+      const p2f = dir === "pct2frac";
+      const dist = shuffle(PCT_FRAC_DATA.filter((x) => x.frac !== item.frac)).slice(0, 3);
       return {
-        badge: isPctToFrac ? "% → FRACTION" : "FRACTION → %",
-        prompt: isPctToFrac ? `${item.pct}` : `${item.frac}`,
-        sub: mode === "type"
-          ? (isPctToFrac ? "Type as fraction, e.g. 3/8" : "Type percentage, e.g. 37.5 or 33.33")
-          : "Pick the matching value",
-        answerDisplay: isPctToFrac ? item.frac : item.pct,
-        checkType: isPctToFrac ? "fraction" : "percent",
-        n: item.n,
-        d: item.d,
-        pctVal: item.pctVal,
+        badge: p2f ? "% → FRACTION" : "FRACTION → %",
+        prompt: p2f ? item.pct : item.frac,
+        sub: mode === "type" ? (p2f ? "Type as fraction, e.g. 3/8" : "Type percentage, e.g. 37.5 or 33.33") : "Pick the matching value",
+        answerDisplay: p2f ? item.frac : item.pct,
+        checkType: p2f ? "fraction" : "percent",
+        n: item.n, d: item.d, pctVal: item.pctVal,
         type: mode === "mcq" ? "mcq" : "input",
-        options,
-        inputMode: isPctToFrac ? "text" : "decimal"
+        options: p2f ? shuffle([item.frac, ...dist.map((x) => x.frac)]) : shuffle([item.pct, ...dist.map((x) => x.pct)]),
+        inputMode: p2f ? "text" : "decimal"
       };
     }
 
     function makeAlphaQ(letter, dir, askDir, mode) {
-      const pos = letter.charCodeAt(0) - 64;
-      const rev = 27 - pos;
-      const opp = ALPHA[26 - pos];
+      const pos = letter.charCodeAt(0) - 64, rev = 27 - pos, opp = ALPHA[26 - pos];
       const d = dir === "mixed" ? pick(["fwd", "rev", "opp"]) : dir;
-
       if (d === "opp") {
         const dist = shuffle(ALPHA.filter((ch) => ch !== opp && ch !== letter)).slice(0, 3);
         return {
-          badge: "A–Z OPPOSITE",
-          prompt: `${letter} ↔ ?`,
+          badge: "A–Z OPPOSITE", prompt: `${letter} ↔ ?`,
           sub: mode === "type" ? "Type opposite letter (A–Z)" : "Pick the opposite letter",
-          reviewLabel: `Opp of ${letter}`,
-          answerDisplay: opp,
-          answerLetter: opp,
-          checkType: "letter",
-          type: mode === "mcq" ? "mcq" : "input",
-          options: shuffle([opp, ...dist]),
-          inputMode: "text"
+          reviewLabel: `Opp of ${letter}`, answerDisplay: opp, answerLetter: opp,
+          checkType: "letter", type: mode === "mcq" ? "mcq" : "input", options: shuffle([opp, ...dist]), inputMode: "text"
         };
       }
-
-      const isFwd = d === "fwd";
-      const val = isFwd ? pos : rev;
+      const isFwd = d === "fwd", val = isFwd ? pos : rev;
       const effAsk = askDir === "mixed" ? pick(["let2num", "num2let"]) : askDir;
       const badge = isFwd ? "A–Z FORWARD (A=1)" : "A–Z REVERSE (Z=1)";
-
       if (effAsk === "let2num") {
         const pool = [];
-        for (let k = Math.max(1, val - 5); k <= Math.min(26, val + 5); k++) {
-          if (k !== val) pool.push(k);
-        }
-        const dist = shuffle(pool).slice(0, 3).map(String);
+        for (let k = Math.max(1, val - 5); k <= Math.min(26, val + 5); k++) if (k !== val) pool.push(k);
         return {
-          badge,
-          prompt: `${letter} = ?`,
+          badge, prompt: `${letter} = ?`,
           sub: isFwd ? "Forward place value (A=1…Z=26)" : "Reverse place value (Z=1…A=26)",
-          reviewLabel: `${letter} (${isFwd ? "Fwd" : "Rev"})`,
-          answerDisplay: String(val),
-          answerNum: val,
-          checkType: "number",
-          type: mode === "mcq" ? "mcq" : "input",
-          options: shuffle([String(val), ...dist]),
-          inputMode: "numeric"
-        };
-      } else {
-        const tIdx = pos - 1;
-        const pool = [];
-        for (let i = Math.max(0, tIdx - 5); i <= Math.min(25, tIdx + 5); i++) {
-          if (i !== tIdx) pool.push(ALPHA[i]);
-        }
-        const dist = shuffle(pool).slice(0, 3);
-        return {
-          badge,
-          prompt: `${val} = ?`,
-          sub: isFwd ? "Which letter? (A=1…Z=26)" : "Which letter? (Z=1…A=26)",
-          reviewLabel: `${val} (${isFwd ? "Fwd" : "Rev"})`,
-          answerDisplay: letter,
-          answerLetter: letter,
-          checkType: "letter",
-          type: mode === "mcq" ? "mcq" : "input",
-          options: shuffle([letter, ...dist]),
-          inputMode: "text"
+          reviewLabel: `${letter} (${isFwd ? "Fwd" : "Rev"})`, answerDisplay: String(val), answerNum: val,
+          checkType: "number", type: mode === "mcq" ? "mcq" : "input",
+          options: shuffle([String(val), ...shuffle(pool).slice(0, 3).map(String)]), inputMode: "numeric"
         };
       }
+      const tIdx = pos - 1, pool = [];
+      for (let i = Math.max(0, tIdx - 5); i <= Math.min(25, tIdx + 5); i++) if (i !== tIdx) pool.push(ALPHA[i]);
+      return {
+        badge, prompt: `${val} = ?`,
+        sub: isFwd ? "Which letter? (A=1…Z=26)" : "Which letter? (Z=1…A=26)",
+        reviewLabel: `${val} (${isFwd ? "Fwd" : "Rev"})`, answerDisplay: letter, answerLetter: letter,
+        checkType: "letter", type: mode === "mcq" ? "mcq" : "input",
+        options: shuffle([letter, ...shuffle(pool).slice(0, 3)]), inputMode: "text"
+      };
     }
 
     function makePrimeCheckQ(n) {
       const p = isPrime(n);
       return {
-        badge: "PRIME CHECK",
-        prompt: String(n),
-        sub: "Is this a prime number?",
-        reviewLabel: `Is ${n} prime?`,
-        answerDisplay: p ? "Prime" : "Not Prime",
-        note: p ? "" : explainNumber(n),
-        primeKind: "check",
-        type: "mcq",
-        options: ["Prime", "Not Prime"]
+        badge: "PRIME CHECK", prompt: String(n), sub: "Is this a prime number?",
+        reviewLabel: `Is ${n} prime?`, answerDisplay: p ? "Prime" : "Not Prime",
+        note: p ? "" : explainNumber(n), primeKind: "check", type: "mcq", options: ["Prime", "Not Prime"]
       };
     }
 
     function makePrimePickQ(targetPrime, lo, hi, trickyComps, allComps) {
-      const nearTricky = trickyComps.filter((c) => Math.abs(c - targetPrime) <= 30 && c !== targetPrime);
+      const near = trickyComps.filter((c) => Math.abs(c - targetPrime) <= 30 && c !== targetPrime);
       const dist = [];
-      for (const pool of [shuffle(nearTricky), shuffle(trickyComps), shuffle(allComps)]) {
+      for (const pool of [shuffle(near), shuffle(trickyComps), shuffle(allComps)]) {
         for (const c of pool) {
           if (dist.length >= 3) break;
           if (!dist.includes(c) && c !== targetPrime) dist.push(c);
@@ -2388,15 +1486,10 @@
         if (!isPrime(extra) && extra !== targetPrime && !dist.includes(extra)) dist.push(extra);
         extra++;
       }
-      const sortedOpts = [targetPrime, ...dist].sort((a, b) => a - b).join(", ");
       return {
-        badge: "PICK THE PRIME",
-        prompt: "Which is prime?",
-        sub: `Range ${lo}–${hi}`,
-        reviewLabel: `Prime in [${sortedOpts}]`,
-        answerDisplay: String(targetPrime),
-        primeKind: "pick",
-        type: "mcq",
+        badge: "PICK THE PRIME", prompt: "Which is prime?", sub: `Range ${lo}–${hi}`,
+        reviewLabel: `Prime in [${[targetPrime, ...dist].sort((a, b) => a - b).join(", ")}]`,
+        answerDisplay: String(targetPrime), primeKind: "pick", type: "mcq",
         options: shuffle([String(targetPrime), ...dist.map(String)])
       };
     }
@@ -2404,84 +1497,45 @@
     function makeNextPrimeQ(n) {
       const ans = nextPrimeAfter(n);
       return {
-        badge: "NEXT PRIME",
-        prompt: `Next prime after ${n}?`,
-        sub: `Smallest prime greater than ${n}`,
-        reviewLabel: `Next prime after ${n}`,
-        answerDisplay: String(ans),
-        answerNum: ans,
-        checkType: "number",
-        type: "input",
-        inputMode: "numeric"
+        badge: "NEXT PRIME", prompt: `Next prime after ${n}?`, sub: `Smallest prime greater than ${n}`,
+        reviewLabel: `Next prime after ${n}`, answerDisplay: String(ans), answerNum: ans,
+        checkType: "number", type: "input", inputMode: "numeric"
       };
     }
 
     function buildPrimePoolInfo(lo, hi) {
-      const primes = getPrimesInRange(lo, hi);
-      const trickyComps = [];
-      const allComps = [];
-      const checkCandidates = [];
-      const fallbackCheck = [];
+      const primes = getPrimesInRange(lo, hi), trickyComps = [], allComps = [], checkCand = [], fallback = [];
       for (let n = lo; n <= hi; n++) {
-        fallbackCheck.push(n);
-        if (n >= 4 && !isPrime(n)) {
-          allComps.push(n);
-          if (n % 2 !== 0 && n % 5 !== 0) trickyComps.push(n);
-        }
-        if (n === 1 || n === 2 || (n >= 3 && n % 2 !== 0 && (n === 5 || n % 5 !== 0))) {
-          checkCandidates.push(n);
-        }
+        fallback.push(n);
+        if (n >= 4 && !isPrime(n)) { allComps.push(n); if (n % 2 !== 0 && n % 5 !== 0) trickyComps.push(n); }
+        if (n === 1 || n === 2 || (n >= 3 && n % 2 !== 0 && (n === 5 || n % 5 !== 0))) checkCand.push(n);
       }
-      const checkPool = checkCandidates.length >= 4 ? checkCandidates : fallbackCheck;
-      return { primes, trickyComps, allComps, checkPool };
+      return { primes, trickyComps, allComps, checkPool: checkCand.length >= 4 ? checkCand : fallback };
     }
 
     function buildPrimeQuestions(mode, lo, hi, count) {
       const { primes, trickyComps, allComps, checkPool } = buildPrimePoolInfo(lo, hi);
-
-      const buildCheckList = (k) => {
-        const pPool = shuffle(primes);
-        const cPool = shuffle(checkPool.filter((n) => !isPrime(n)));
-        const wantPrimes = Math.min(pPool.length, Math.round(k * 0.5));
-        const chosen = [...pPool.slice(0, wantPrimes), ...cPool.slice(0, k - wantPrimes)];
-        if (chosen.length < k) {
-          const rest = shuffle(checkPool.filter((n) => !chosen.includes(n)));
-          chosen.push(...rest.slice(0, k - chosen.length));
-        }
+      const buildChecks = (k) => {
+        const pPool = shuffle(primes), cPool = shuffle(checkPool.filter((n) => !isPrime(n)));
+        const wantP = Math.min(pPool.length, Math.round(k * 0.5));
+        const chosen = [...pPool.slice(0, wantP), ...cPool.slice(0, k - wantP)];
+        if (chosen.length < k) chosen.push(...shuffle(checkPool.filter((n) => !chosen.includes(n))).slice(0, k - chosen.length));
         return shuffle(chosen).slice(0, Math.min(k, checkPool.length)).map(makePrimeCheckQ);
       };
-
-      if (mode === "check") return buildCheckList(count);
-      if (mode === "pick") {
-        if (primes.length === 0) return buildCheckList(count);
-        return shuffle(primes).slice(0, Math.min(count, primes.length))
-          .map((p) => makePrimePickQ(p, lo, hi, trickyComps, allComps));
-      }
-      if (mode === "next") {
-        return shuffle(checkPool).slice(0, Math.min(count, checkPool.length)).map(makeNextPrimeQ);
-      }
-
-      const out = [];
-      const pPool = shuffle(primes);
-      const usedCheck = new Set();
-      const usedNext = new Set();
-      let pIdx = 0;
-      const types = ["check", "pick", "next"];
+      if (mode === "check") return buildChecks(count);
+      if (mode === "pick") return primes.length === 0 ? buildChecks(count) : shuffle(primes).slice(0, Math.min(count, primes.length)).map((p) => makePrimePickQ(p, lo, hi, trickyComps, allComps));
+      if (mode === "next") return shuffle(checkPool).slice(0, Math.min(count, checkPool.length)).map(makeNextPrimeQ);
+      const out = [], pPool = shuffle(primes), usedC = new Set(), usedN = new Set();
+      let pIdx = 0; const types = ["check", "pick", "next"];
       for (let i = 0; i < count; i++) {
-        let t = types[i % 3];
-        if (t === "pick" && pIdx >= pPool.length) t = "check";
+        let t = types[i % 3]; if (t === "pick" && pIdx >= pPool.length) t = "check";
         if (t === "check") {
-          const avail = shuffle(checkPool.filter((n) => !usedCheck.has(n)));
-          const n = avail.length > 0 ? avail[0] : pick(checkPool);
-          usedCheck.add(n);
-          out.push(makePrimeCheckQ(n));
-        } else if (t === "pick") {
-          out.push(makePrimePickQ(pPool[pIdx++], lo, hi, trickyComps, allComps));
-        } else {
-          const avail = shuffle(checkPool.filter((n) => !usedNext.has(n)));
-          const n = avail.length > 0 ? avail[0] : pick(checkPool);
-          usedNext.add(n);
-          out.push(makeNextPrimeQ(n));
+          const av = shuffle(checkPool.filter((n) => !usedC.has(n)));
+          const n = av.length > 0 ? av[0] : pick(checkPool); usedC.add(n); out.push(makePrimeCheckQ(n));
+        } else if (t === "pick") out.push(makePrimePickQ(pPool[pIdx++], lo, hi, trickyComps, allComps));
+        else {
+          const av = shuffle(checkPool.filter((n) => !usedN.has(n)));
+          const n = av.length > 0 ? av[0] : pick(checkPool); usedN.add(n); out.push(makeNextPrimeQ(n));
         }
       }
       return shuffle(out);
@@ -2496,177 +1550,101 @@
       if (cat === "alpha") return makeAlphaQ(pick(ALPHA), config.alphaDir, config.alphaAsk, "mcq");
       if (cat === "prime") {
         const { primes, trickyComps, allComps, checkPool } = buildPrimePoolInfo(config.primeMin, config.primeMax);
-        if (primes.length > 0 && Math.random() < 0.5) {
-          return makePrimePickQ(pick(primes), config.primeMin, config.primeMax, trickyComps, allComps);
-        }
-        if (primes.length > 0 && Math.random() < 0.5) {
-          return makePrimeCheckQ(pick(primes));
-        }
-        const compPool = trickyComps.length > 0 ? trickyComps : allComps;
-        return makePrimeCheckQ(compPool.length > 0 ? pick(compPool) : pick(checkPool));
+        if (primes.length > 0 && Math.random() < 0.5) return makePrimePickQ(pick(primes), config.primeMin, config.primeMax, trickyComps, allComps);
+        if (primes.length > 0 && Math.random() < 0.5) return makePrimeCheckQ(pick(primes));
+        const cp = trickyComps.length > 0 ? trickyComps : allComps;
+        return makePrimeCheckQ(cp.length > 0 ? pick(cp) : pick(checkPool));
       }
-      const dir = Math.random() < 0.5 ? "pct2frac" : "frac2pct";
-      return makePctFracQ(pick(PCT_FRAC_DATA), dir, "mcq");
+      return makePctFracQ(pick(PCT_FRAC_DATA), Math.random() < 0.5 ? "pct2frac" : "frac2pct", "mcq");
     }
 
     // --- STUDY MODE ---
     function openStudy(title, rows, startQuizFn) {
-      session.studyRows = rows;
-      session.studyHidden = false;
-      session.studyQuizFn = startQuizFn;
+      session.studyRows = rows; session.studyHidden = false; session.studyQuizFn = startQuizFn;
       document.getElementById("studyTitle").textContent = title;
       document.getElementById("studyToggleHideBtn").textContent = "Hide Answers";
-      renderStudyRows();
-      showScreen("study");
+      renderStudyRows(); showScreen("study");
     }
-
     function renderStudyRows() {
-      const list = document.getElementById("studyList");
-      list.innerHTML = "";
+      const list = document.getElementById("studyList"); list.innerHTML = "";
       session.studyRows.forEach((r) => {
         const div = document.createElement("div");
         div.className = "study-row" + (session.studyHidden ? " hidden-ans" : "");
-        const left = document.createElement("span");
-        left.textContent = r.left;
-        const right = document.createElement("span");
-        right.className = "ans";
-        right.textContent = r.right;
-        div.appendChild(left);
-        div.appendChild(right);
+        const left = document.createElement("span"); left.textContent = r.left;
+        const right = document.createElement("span"); right.className = "ans"; right.textContent = r.right;
+        div.appendChild(left); div.appendChild(right);
         div.addEventListener("click", () => div.classList.toggle("hidden-ans"));
         list.appendChild(div);
       });
     }
-
     document.getElementById("studyToggleHideBtn").addEventListener("click", (e) => {
       session.studyHidden = !session.studyHidden;
       e.target.textContent = session.studyHidden ? "Show All Answers" : "Hide Answers";
       renderStudyRows();
     });
     document.getElementById("studyBackBtn").addEventListener("click", () => showScreen("home"));
-    document.getElementById("studyStartQuizBtn").addEventListener("click", () => {
-      if (session.studyQuizFn) session.studyQuizFn();
-    });
+    document.getElementById("studyStartQuizBtn").addEventListener("click", () => { if (session.studyQuizFn) session.studyQuizFn(); });
 
     // --- START HANDLERS ---
-    document.getElementById("startDrillBtn").addEventListener("click", () => startSprint());
-
+    document.getElementById("startDrillBtn").addEventListener("click", startSprint);
     document.getElementById("startArithBtn").addEventListener("click", () => {
-      const qs = Array.from({ length: config.arithCount }, () => makeArithQ([...config.arithOps], config.arithDiff));
-      startQuizSession(qs, () => document.getElementById("startArithBtn").click());
+      startQuizSession(Array.from({ length: config.arithCount }, () => makeArithQ([...config.arithOps], config.arithDiff)), () => document.getElementById("startArithBtn").click());
     });
-
     document.getElementById("startMulQuizBtn").addEventListener("click", () => {
-      if (config.mulMode === "fixed") {
-        const nums = getValidFixedNums();
-        mulFixedInput.value = nums.join(", ");
-        syncMulFixedChips(nums);
-        syncMulUI();
-      }
-      const qs = buildMulQuestions(config.mulCount);
-      startQuizSession(qs, () => document.getElementById("startMulQuizBtn").click());
+      if (config.mulMode === "fixed") { const n = getValidFixedNums(); mulFixedInput.value = n.join(", "); syncMulFixedChips(n); syncMulUI(); }
+      startQuizSession(buildMulQuestions(config.mulCount), () => document.getElementById("startMulQuizBtn").click());
     });
-
     function launchTableQuiz(t) {
       const num = Math.max(1, Math.min(999, parseInt(t, 10) || 1));
-      tableInput.value = num;
-      config.tableNum = num;
-      tableQuickChips.querySelectorAll(".chip").forEach((c) => {
-        c.classList.toggle("active", Number(c.textContent) === num);
-      });
+      tableInput.value = num; config.tableNum = num;
+      tableQuickChips.querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", Number(c.textContent) === num));
       const mults = shuffle(Array.from({ length: config.tableMax }, (_, i) => i + 1)).slice(0, 10);
-      const qs = mults.map((m) => makeTableQ(num, m));
-      startQuizSession(qs, () => launchTableQuiz(num), num);
+      startQuizSession(mults.map((m) => makeTableQ(num, m)), () => launchTableQuiz(num), num);
     }
-
-    document.getElementById("startTableQuizBtn").addEventListener("click", () => {
-      launchTableQuiz(getValidTableNum());
-    });
-
+    document.getElementById("startTableQuizBtn").addEventListener("click", () => launchTableQuiz(getValidTableNum()));
     document.getElementById("startTableStudyBtn").addEventListener("click", () => {
       const t = getValidTableNum();
-      const rows = Array.from({ length: config.tableMax }, (_, i) => ({
-        left: `${t} × ${i + 1}`,
-        right: String(t * (i + 1))
-      }));
-      openStudy(`Table of ${t}`, rows, () => launchTableQuiz(t));
+      openStudy(`Table of ${t}`, Array.from({ length: config.tableMax }, (_, i) => ({ left: `${t} × ${i + 1}`, right: String(t * (i + 1)) })), () => launchTableQuiz(t));
     });
-
     function buildScPool() {
       const pool = [];
-      if (config.scType === "sq" || config.scType === "mixed") {
-        for (let i = config.scSqMin; i <= config.scSqMax; i++) pool.push(makeSquareQ(i));
-      }
-      if (config.scType === "cube" || config.scType === "mixed") {
-        for (let i = config.scCubeMin; i <= config.scCubeMax; i++) pool.push(makeCubeQ(i));
-      }
+      if (config.scType === "sq" || config.scType === "mixed") for (let i = config.scSqMin; i <= config.scSqMax; i++) pool.push(makeSquareQ(i));
+      if (config.scType === "cube" || config.scType === "mixed") for (let i = config.scCubeMin; i <= config.scCubeMax; i++) pool.push(makeCubeQ(i));
       return pool;
     }
-
     document.getElementById("startScQuizBtn").addEventListener("click", () => {
       normalizeScInputs();
-      const qs = shuffle(buildScPool());
-      startQuizSession(qs, () => document.getElementById("startScQuizBtn").click());
+      startQuizSession(shuffle(buildScPool()), () => document.getElementById("startScQuizBtn").click());
     });
-
     document.getElementById("startScStudyBtn").addEventListener("click", () => {
       normalizeScInputs();
       const rows = [];
-      if (config.scType === "sq" || config.scType === "mixed") {
-        for (let i = config.scSqMin; i <= config.scSqMax; i++) rows.push({ left: `${i}²`, right: String(i * i) });
-      }
-      if (config.scType === "cube" || config.scType === "mixed") {
-        for (let i = config.scCubeMin; i <= config.scCubeMax; i++) rows.push({ left: `${i}³`, right: String(i * i * i) });
-      }
-      const title = config.scType === "sq"
-        ? `Squares (${config.scSqMin}–${config.scSqMax})`
-        : config.scType === "cube"
-          ? `Cubes (${config.scCubeMin}–${config.scCubeMax})`
-          : "Squares & Cubes";
-      openStudy(title, rows, () => document.getElementById("startScQuizBtn").click());
+      if (config.scType === "sq" || config.scType === "mixed") for (let i = config.scSqMin; i <= config.scSqMax; i++) rows.push({ left: `${i}²`, right: String(i * i) });
+      if (config.scType === "cube" || config.scType === "mixed") for (let i = config.scCubeMin; i <= config.scCubeMax; i++) rows.push({ left: `${i}³`, right: String(i * i * i) });
+      openStudy(config.scType === "sq" ? `Squares (${config.scSqMin}–${config.scSqMax})` : config.scType === "cube" ? `Cubes (${config.scCubeMin}–${config.scCubeMax})` : "Squares & Cubes", rows, () => document.getElementById("startScQuizBtn").click());
     });
-
     document.getElementById("startPfQuizBtn").addEventListener("click", () => {
-      const items = shuffle(PCT_FRAC_DATA).slice(0, config.pfCount);
-      const qs = items.map((item) => {
-        const dir = config.pfDir === "mixed" ? (Math.random() < 0.5 ? "pct2frac" : "frac2pct") : config.pfDir;
-        return makePctFracQ(item, dir, config.pfMode);
-      });
+      const qs = shuffle(PCT_FRAC_DATA).slice(0, config.pfCount).map((item) => makePctFracQ(item, config.pfDir === "mixed" ? (Math.random() < 0.5 ? "pct2frac" : "frac2pct") : config.pfDir, config.pfMode));
       startQuizSession(qs, () => document.getElementById("startPfQuizBtn").click());
     });
-
     document.getElementById("startPfStudyBtn").addEventListener("click", () => {
-      const rows = PCT_FRAC_DATA.map((x) => ({ left: x.frac, right: x.pct }));
-      openStudy("% ↔ Fraction (37 Pairs)", rows, () => document.getElementById("startPfQuizBtn").click());
+      openStudy("% ↔ Fraction (37 Pairs)", PCT_FRAC_DATA.map((x) => ({ left: x.frac, right: x.pct })), () => document.getElementById("startPfQuizBtn").click());
     });
-
     document.getElementById("startAlphaQuizBtn").addEventListener("click", () => {
-      const letters = shuffle(ALPHA).slice(0, config.alphaCount);
-      const qs = letters.map((ch) => makeAlphaQ(ch, config.alphaDir, config.alphaAsk, config.alphaMode));
+      const qs = shuffle(ALPHA).slice(0, config.alphaCount).map((ch) => makeAlphaQ(ch, config.alphaDir, config.alphaAsk, config.alphaMode));
       startQuizSession(qs, () => document.getElementById("startAlphaQuizBtn").click());
     });
-
     document.getElementById("startAlphaStudyBtn").addEventListener("click", () => {
-      const rows = ALPHA.map((ch, idx) => ({
-        left: `${ch} ↔ ${ALPHA[25 - idx]}`,
-        right: `${idx + 1} | ${26 - idx}`
-      }));
-      openStudy("A–Z (Fwd | Rev)", rows, () => document.getElementById("startAlphaQuizBtn").click());
+      openStudy("A–Z (Fwd | Rev)", ALPHA.map((ch, i) => ({ left: `${ch} ↔ ${ALPHA[25 - i]}`, right: `${i + 1} | ${26 - i}` })), () => document.getElementById("startAlphaQuizBtn").click());
     });
-
     document.getElementById("startPrimeQuizBtn").addEventListener("click", () => {
       normalizePrimeInputs();
-      const qs = buildPrimeQuestions(config.primeMode, config.primeMin, config.primeMax, config.primeCount);
-      startQuizSession(qs, () => document.getElementById("startPrimeQuizBtn").click());
+      startQuizSession(buildPrimeQuestions(config.primeMode, config.primeMin, config.primeMax, config.primeCount), () => document.getElementById("startPrimeQuizBtn").click());
     });
-
     document.getElementById("startPrimeStudyBtn").addEventListener("click", () => {
       normalizePrimeInputs();
       const primes = getPrimesInRange(config.primeMin, config.primeMax);
-      const rows = primes.length > 0
-        ? primes.map((p, idx) => ({ left: `#${idx + 1}`, right: String(p) }))
-        : [{ left: "No primes", right: "in range" }];
-      openStudy(`Primes (${config.primeMin}–${config.primeMax}): ${primes.length}`, rows, () => document.getElementById("startPrimeQuizBtn").click());
+      openStudy(`Primes (${config.primeMin}–${config.primeMax}): ${primes.length}`, primes.length ? primes.map((p, i) => ({ left: `#${i + 1}`, right: String(p) })) : [{ left: "No primes", right: "in range" }], () => document.getElementById("startPrimeQuizBtn").click());
     });
 
     // --- QUIZ & SPRINT ENGINE ---
@@ -2674,410 +1652,219 @@
       if (session.timerId) { clearInterval(session.timerId); session.timerId = null; }
       if (session.autoNextId) { clearTimeout(session.autoNextId); session.autoNextId = null; }
     }
-
     function startSprint() {
       clearTimers();
-      session = {
-        ...session,
-        isSprint: true,
-        activeTableNum: null,
-        questions: [makeSprintQuestion()],
-        index: 0,
-        score: 0,
-        streak: 0,
-        results: [],
-        awaitingNext: false,
-        paused: false,
-        totalSprintMs: config.drillMinutes * 60 * 1000,
-        remainingMs: config.drillMinutes * 60 * 1000,
-        startTime: Date.now(),
-        elapsedBeforePause: 0,
-        retryFn: () => startSprint()
-      };
-      document.getElementById("quizPauseBtn").style.display = "block";
-      document.getElementById("quizPauseBtn").textContent = "Pause";
-      document.getElementById("quizFinishBtn").style.display = "block";
-      document.getElementById("quizQuitBtn").style.display = "none";
-
-      startClock();
-      showScreen("quiz");
-      loadQuestion();
+      session = { ...session, isSprint: true, activeTableNum: null, questions: [makeSprintQuestion()], index: 0, score: 0, streak: 0, results: [], awaitingNext: false, paused: false, totalSprintMs: config.drillMinutes * 60000, remainingMs: config.drillMinutes * 60000, startTime: Date.now(), elapsedBeforePause: 0, retryFn: startSprint };
+      document.getElementById("quizPauseBtn").style.display = "block"; document.getElementById("quizPauseBtn").textContent = "Pause";
+      document.getElementById("quizFinishBtn").style.display = "block"; document.getElementById("quizQuitBtn").style.display = "none";
+      startClock(); showScreen("quiz"); loadQuestion();
     }
-
     function startQuizSession(questions, retryFn, activeTableNum = null) {
       clearTimers();
-      session = {
-        ...session,
-        isSprint: false,
-        activeTableNum,
-        questions,
-        index: 0,
-        score: 0,
-        streak: 0,
-        results: [],
-        awaitingNext: false,
-        paused: false,
-        startTime: Date.now(),
-        elapsedBeforePause: 0,
-        retryFn
-      };
+      session = { ...session, isSprint: false, activeTableNum, questions, index: 0, score: 0, streak: 0, results: [], awaitingNext: false, paused: false, startTime: Date.now(), elapsedBeforePause: 0, retryFn };
       document.getElementById("quizPauseBtn").style.display = "none";
       document.getElementById("quizFinishBtn").style.display = "none";
       document.getElementById("quizQuitBtn").style.display = "block";
-
-      startClock();
-      showScreen("quiz");
-      loadQuestion();
+      startClock(); showScreen("quiz"); loadQuestion();
     }
-
     function startClock() {
       if (session.timerId) clearInterval(session.timerId);
       const tick = () => {
         if (session.paused) return;
-        const elapsedMs = session.elapsedBeforePause + (Date.now() - session.startTime);
+        const ms = session.elapsedBeforePause + (Date.now() - session.startTime);
         if (session.isSprint) {
-          session.remainingMs = Math.max(0, session.totalSprintMs - elapsedMs);
+          session.remainingMs = Math.max(0, session.totalSprintMs - ms);
           document.getElementById("quizTimer").textContent = fmtClock(Math.ceil(session.remainingMs / 1000));
-          const pct = Math.min(100, (elapsedMs / session.totalSprintMs) * 100);
-          document.getElementById("quizProgressFill").style.width = `${pct}%`;
+          document.getElementById("quizProgressFill").style.width = `${Math.min(100, (ms / session.totalSprintMs) * 100)}%`;
           if (session.remainingMs <= 0) finishSession();
         } else {
-          document.getElementById("quizTimer").textContent = fmtClock(elapsedMs / 1000);
+          document.getElementById("quizTimer").textContent = fmtClock(ms / 1000);
         }
       };
-      tick();
-      session.timerId = setInterval(tick, 250);
+      tick(); session.timerId = setInterval(tick, 250);
     }
-
-    function currentQ() {
-      return session.questions[session.index];
-    }
+    const currentQ = () => session.questions[session.index];
 
     function loadQuestion() {
-      const q = currentQ();
-      session.awaitingNext = false;
-
-      document.getElementById("quizCounter").textContent = session.isSprint
-        ? `Q ${session.index + 1}`
-        : `Q ${session.index + 1} / ${session.questions.length}`;
+      const q = currentQ(); session.awaitingNext = false;
+      document.getElementById("quizCounter").textContent = session.isSprint ? `Q ${session.index + 1}` : `Q ${session.index + 1} / ${session.questions.length}`;
       document.getElementById("quizScore").textContent = `Score: ${session.score}`;
       document.getElementById("quizStreak").textContent = `Streak: ${session.streak}`;
-
-      if (!session.isSprint) {
-        document.getElementById("quizProgressFill").style.width = `${(session.index / session.questions.length) * 100}%`;
-      }
-
+      if (!session.isSprint) document.getElementById("quizProgressFill").style.width = `${(session.index / session.questions.length) * 100}%`;
       document.getElementById("quizBadge").textContent = q.badge;
       document.getElementById("quizQuestion").textContent = q.prompt;
       document.getElementById("quizSub").textContent = q.sub || "";
-
-      const fb = document.getElementById("quizFeedback");
-      fb.textContent = "";
-      fb.className = "feedback";
+      const fb = document.getElementById("quizFeedback"); fb.textContent = ""; fb.className = "feedback min-h-[24px] text-center font-bold text-sm lg:text-base mb-2";
       document.getElementById("quizNextBtn").style.display = "none";
 
-      const inputArea = document.getElementById("quizInputArea");
-      const mcqArea = document.getElementById("quizMcqArea");
-
+      const inputArea = document.getElementById("quizInputArea"), mcqArea = document.getElementById("quizMcqArea");
       if (q.type === "mcq") {
-        inputArea.style.display = "none";
-        syncNumpadUI(q);
-        mcqArea.classList.add("show");
-        mcqArea.innerHTML = "";
+        inputArea.style.display = "none"; syncNumpadUI(q);
+        mcqArea.classList.add("show"); mcqArea.innerHTML = "";
         q.options.forEach((opt) => {
-          const b = document.createElement("button");
-          b.className = "mcq-opt";
-          b.textContent = opt;
-          b.addEventListener("click", () => handleMcqAnswer(opt, b));
-          mcqArea.appendChild(b);
+          const b = document.createElement("button"); b.className = "mcq-opt"; b.textContent = opt;
+          b.addEventListener("click", () => handleMcqAnswer(opt, b)); mcqArea.appendChild(b);
         });
       } else {
-        mcqArea.classList.remove("show");
-        inputArea.style.display = "flex";
-        quizAnswerInput.value = "";
-        quizAnswerInput.disabled = false;
+        mcqArea.classList.remove("show"); inputArea.style.display = "flex";
+        quizAnswerInput.value = ""; quizAnswerInput.disabled = false;
         document.getElementById("quizSubmitBtn").disabled = false;
         syncNumpadUI(q);
-        if (!numpadEnabled || q.checkType === "letter") {
-          setTimeout(() => quizAnswerInput.focus(), 40);
-        }
+        if (!numpadEnabled || q.checkType === "letter") setTimeout(() => quizAnswerInput.focus(), 40);
       }
     }
 
     function evaluateTypedAnswer(raw, q) {
-      const s = raw.trim().replace(/\s+/g, " ");
-      if (!s) return null;
-
-      if (q.checkType === "number") {
-        const val = Number(s);
-        if (isNaN(val)) return false;
-        return val === q.answerNum;
-      }
-
-      if (q.checkType === "letter") {
-        const ch = s.toUpperCase();
-        if (!/^[A-Z]$/.test(ch)) return false;
-        return ch === q.answerLetter;
-      }
-
+      const s = raw.trim().replace(/\s+/g, " "); if (!s) return null;
+      if (q.checkType === "number") { const v = Number(s); return !isNaN(v) && v === q.answerNum; }
+      if (q.checkType === "letter") { const ch = s.toUpperCase(); return /^[A-Z]$/.test(ch) && ch === q.answerLetter; }
       if (q.checkType === "fraction") {
-        const m = s.match(/^(\d+)\s*\/\s*(\d+)$/);
-        if (!m) return false;
-        const un = parseInt(m[1], 10);
-        const ud = parseInt(m[2], 10);
-        if (ud === 0) return false;
-        const g1 = gcd(un, ud);
-        const g2 = gcd(q.n, q.d);
+        const m = s.match(/^(\d+)\s*\/\s*(\d+)$/); if (!m) return false;
+        const un = parseInt(m[1], 10), ud = parseInt(m[2], 10); if (!ud) return false;
+        const g1 = gcd(un, ud), g2 = gcd(q.n, q.d);
         return (un / g1 === q.n / g2) && (ud / g1 === q.d / g2);
       }
-
       if (q.checkType === "percent") {
-        const cleaned = s.replace(/%/g, "").trim();
-        let val = NaN;
-        const mixed = cleaned.match(/^(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
-        if (mixed) {
-          const d = parseInt(mixed[3], 10);
-          if (d !== 0) val = parseInt(mixed[1], 10) + parseInt(mixed[2], 10) / d;
-        } else {
-          val = parseFloat(cleaned);
-        }
-        if (isNaN(val)) return false;
-        return Math.abs(val - q.pctVal) <= 0.15;
+        const cl = s.replace(/%/g, "").trim(), mx = cl.match(/^(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+        let v = NaN;
+        if (mx) { const d = parseInt(mx[3], 10); if (d) v = parseInt(mx[1], 10) + parseInt(mx[2], 10) / d; }
+        else v = parseFloat(cl);
+        return !isNaN(v) && Math.abs(v - q.pctVal) <= 0.15;
       }
-
       return false;
     }
 
-    function recordAnswer(isCorrect, userAnsText) {
-      const q = currentQ();
-      session.results.push({ q, isCorrect, userAns: userAnsText });
+    function recordAnswer(isCorrect, userAns) {
+      const q = currentQ(); session.results.push({ q, isCorrect, userAns });
       const fb = document.getElementById("quizFeedback");
-
       if (isCorrect) {
-        session.score++;
-        session.streak++;
+        session.score++; session.streak++;
         fb.textContent = session.streak >= 3 ? `Correct! (${session.streak} streak)` : "Correct!";
-        fb.className = "feedback correct";
-        playTone(660, 0.11, "sine");
+        fb.classList.add("correct"); playTone(660, 0.11, "sine");
       } else {
         session.streak = 0;
-        if (q.primeKind === "check" && q.note) {
-          fb.textContent = `Wrong — ${q.answerDisplay} (${q.note})`;
-        } else if (q.primeKind === "pick") {
-          const pickedNum = parseInt(userAnsText, 10);
-          fb.textContent = `Wrong — ${q.answerDisplay} is prime (${explainNumber(pickedNum)})`;
-        } else {
-          fb.textContent = `Wrong — Answer: ${q.answerDisplay}`;
-        }
-        fb.className = "feedback wrong";
-        playTone(220, 0.18, "sawtooth");
+        if (q.primeKind === "check" && q.note) fb.textContent = `Wrong — ${q.answerDisplay} (${q.note})`;
+        else if (q.primeKind === "pick") fb.textContent = `Wrong — ${q.answerDisplay} is prime (${explainNumber(parseInt(userAns, 10))})`;
+        else fb.textContent = `Wrong — Answer: ${q.answerDisplay}`;
+        fb.classList.add("wrong"); playTone(220, 0.18, "sawtooth");
       }
-
       document.getElementById("quizScore").textContent = `Score: ${session.score}`;
       document.getElementById("quizStreak").textContent = `Streak: ${session.streak}`;
       session.awaitingNext = true;
-
       const nextBtn = document.getElementById("quizNextBtn");
-      const isLast = !session.isSprint && session.index === session.questions.length - 1;
-      nextBtn.textContent = isLast ? "See Results" : "Next →";
+      nextBtn.textContent = (!session.isSprint && session.index === session.questions.length - 1) ? "See Results" : "Next →";
       nextBtn.style.display = "block";
-
-      const autoDelay = isCorrect ? 450 : (q.primeKind ? 1800 : 1300);
       if (session.autoNextId) clearTimeout(session.autoNextId);
       session.autoNextId = setTimeout(() => {
         session.autoNextId = null;
         if (!session.paused && screens.quiz.classList.contains("active")) advanceQuestion();
-      }, autoDelay);
+      }, isCorrect ? 450 : (q.primeKind ? 1800 : 1300));
     }
 
     function handleTypedSubmit() {
       if (session.paused) return;
       if (session.awaitingNext) { advanceQuestion(); return; }
-      const q = currentQ();
-      const res = evaluateTypedAnswer(quizAnswerInput.value, q);
-      if (res === null) return;
-      quizAnswerInput.disabled = true;
-      document.getElementById("quizSubmitBtn").disabled = true;
-      const cleaned = q.checkType === "letter" ? quizAnswerInput.value.trim().toUpperCase() : quizAnswerInput.value.trim();
-      recordAnswer(res, cleaned);
+      const q = currentQ(), res = evaluateTypedAnswer(quizAnswerInput.value, q); if (res === null) return;
+      quizAnswerInput.disabled = true; document.getElementById("quizSubmitBtn").disabled = true;
+      recordAnswer(res, q.checkType === "letter" ? quizAnswerInput.value.trim().toUpperCase() : quizAnswerInput.value.trim());
     }
-
     function handleMcqAnswer(choice, btn) {
       if (session.paused || session.awaitingNext) return;
-      const q = currentQ();
-      const isCorrect = choice === q.answerDisplay;
-      document.querySelectorAll("#quizMcqArea .mcq-opt").forEach((b) => {
-        b.disabled = true;
-        if (b.textContent === q.answerDisplay) b.classList.add("correct");
-      });
-      if (!isCorrect) btn.classList.add("wrong");
-      recordAnswer(isCorrect, choice);
+      const q = currentQ(), ok = choice === q.answerDisplay;
+      document.querySelectorAll("#quizMcqArea .mcq-opt").forEach((b) => { b.disabled = true; if (b.textContent === q.answerDisplay) b.classList.add("correct"); });
+      if (!ok) btn.classList.add("wrong");
+      recordAnswer(ok, choice);
     }
-
     function advanceQuestion() {
       if (session.autoNextId) { clearTimeout(session.autoNextId); session.autoNextId = null; }
-      if (session.isSprint) {
-        session.index++;
-        session.questions.push(makeSprintQuestion());
-        loadQuestion();
-      } else {
-        session.index++;
-        if (session.index < session.questions.length) {
-          loadQuestion();
-        } else {
-          finishSession();
-        }
-      }
+      if (session.isSprint) { session.index++; session.questions.push(makeSprintQuestion()); loadQuestion(); }
+      else { session.index++; if (session.index < session.questions.length) loadQuestion(); else finishSession(); }
     }
 
     function finishSession() {
       clearTimers();
-      const elapsedMs = session.paused
-        ? session.elapsedBeforePause
-        : session.elapsedBeforePause + (Date.now() - session.startTime);
-      const totalSec = Math.max(1, Math.round(elapsedMs / 1000));
-      const totalQ = session.results.length;
-      const accuracy = totalQ > 0 ? Math.round((session.score / totalQ) * 100) : 0;
-
+      const ms = session.paused ? session.elapsedBeforePause : session.elapsedBeforePause + (Date.now() - session.startTime);
+      const sec = Math.max(1, Math.round(ms / 1000)), totalQ = session.results.length;
       document.getElementById("resTitle").textContent = session.isSprint ? "Sprint Complete!" : "Quiz Complete!";
       document.getElementById("resScore").textContent = `${session.score} / ${totalQ}`;
-      document.getElementById("resAccuracy").textContent = `${accuracy}%`;
-      document.getElementById("resTime").textContent = totalSec >= 60 ? fmtClock(totalSec) : `${totalSec}s`;
-
+      document.getElementById("resAccuracy").textContent = `${totalQ ? Math.round((session.score / totalQ) * 100) : 0}%`;
+      document.getElementById("resTime").textContent = sec >= 60 ? fmtClock(sec) : `${sec}s`;
       if (session.isSprint) {
-        const qpm = ((totalQ / totalSec) * 60).toFixed(1);
-        document.getElementById("resSpeed").textContent = `${qpm} / min`;
+        document.getElementById("resSpeed").textContent = `${((totalQ / sec) * 60).toFixed(1)} / min`;
         document.getElementById("resSpeedLabel").textContent = "Speed";
       } else {
-        const avg = totalQ > 0 ? (totalSec / totalQ).toFixed(1) : "0.0";
-        document.getElementById("resSpeed").textContent = `${avg}s`;
+        document.getElementById("resSpeed").textContent = `${totalQ ? (sec / totalQ).toFixed(1) : "0.0"}s`;
         document.getElementById("resSpeedLabel").textContent = "Avg / Question";
       }
 
-      const list = document.getElementById("resReviewList");
-      list.innerHTML = "";
+      const list = document.getElementById("resReviewList"); list.innerHTML = "";
       const mistakes = [];
-
       session.results.forEach((r) => {
         if (!r.isCorrect) mistakes.push(r.q);
-        const div = document.createElement("div");
-        div.className = `review-item ${r.isCorrect ? "correct" : "wrong"}`;
-
+        const div = document.createElement("div"); div.className = `review-item ${r.isCorrect ? "correct" : "wrong"}`;
         const left = document.createElement("span");
-        const labelText = r.q.reviewLabel || r.q.prompt.replace(" = ?", "");
-        left.textContent = `${labelText} → `;
-        const strong = document.createElement("strong");
-        strong.textContent = r.q.answerDisplay;
-        left.appendChild(strong);
+        left.textContent = `${r.q.reviewLabel || r.q.prompt.replace(" = ?", "")} → `;
+        const st = document.createElement("strong"); st.textContent = r.q.answerDisplay; left.appendChild(st);
         if (r.q.primeKind === "check" && r.q.note) {
-          const noteSpan = document.createElement("span");
-          noteSpan.style.color = "var(--muted)";
-          noteSpan.style.fontSize = "0.78rem";
-          noteSpan.textContent = ` (${r.q.note})`;
-          left.appendChild(noteSpan);
+          const ns = document.createElement("span"); ns.className = "text-slate-400 text-xs"; ns.textContent = ` (${r.q.note})`; left.appendChild(ns);
         }
-
-        const right = document.createElement("span");
-        right.className = r.isCorrect ? "badge-ok" : "badge-err";
+        const right = document.createElement("span"); right.className = r.isCorrect ? "badge-ok" : "badge-err";
         right.textContent = r.isCorrect ? "✓" : `✗ ${r.userAns}`;
-
-        div.appendChild(left);
-        div.appendChild(right);
-        list.appendChild(div);
+        div.appendChild(left); div.appendChild(right); list.appendChild(div);
       });
 
-      const retryMistakesBtn = document.getElementById("resRetryMistakesBtn");
-      const currentTable = session.activeTableNum;
-      if (mistakes.length > 0) {
-        retryMistakesBtn.style.display = "block";
-        const retryMistakes = () => startQuizSession(shuffle(mistakes), retryMistakes, currentTable);
-        retryMistakesBtn.onclick = retryMistakes;
-      } else {
-        retryMistakesBtn.style.display = "none";
-      }
+      const curT = session.activeTableNum, retryMBtn = document.getElementById("resRetryMistakesBtn");
+      if (mistakes.length) {
+        retryMBtn.style.display = "block";
+        const fn = () => startQuizSession(shuffle(mistakes), fn, curT);
+        retryMBtn.onclick = fn;
+      } else retryMBtn.style.display = "none";
 
-      const nextTableBtn = document.getElementById("resNextTableBtn");
-      const retryBtn = document.getElementById("resRetryBtn");
-      if (currentTable !== null && currentTable < 999) {
-        const nextNum = currentTable + 1;
-        nextTableBtn.style.display = "block";
-        nextTableBtn.textContent = `Next Table (${nextNum}) →`;
-        nextTableBtn.onclick = () => launchTableQuiz(nextNum);
+      const nextTBtn = document.getElementById("resNextTableBtn"), retryBtn = document.getElementById("resRetryBtn");
+      if (curT !== null && curT < 999) {
+        nextTBtn.style.display = "block"; nextTBtn.textContent = `Next Table (${curT + 1}) →`;
+        nextTBtn.onclick = () => launchTableQuiz(curT + 1);
         retryBtn.className = "btn btn-secondary";
-      } else {
-        nextTableBtn.style.display = "none";
-        retryBtn.className = "btn btn-primary";
-      }
-
-      retryBtn.onclick = () => {
-        if (session.retryFn) session.retryFn();
-      };
-
+      } else { nextTBtn.style.display = "none"; retryBtn.className = "btn btn-primary"; }
+      retryBtn.onclick = () => { if (session.retryFn) session.retryFn(); };
       showScreen("results");
     }
 
-    // Quiz controls
     document.getElementById("quizSubmitBtn").addEventListener("click", handleTypedSubmit);
     document.getElementById("quizNextBtn").addEventListener("click", advanceQuestion);
-
     document.getElementById("quizPauseBtn").addEventListener("click", (e) => {
       if (session.autoNextId) { clearTimeout(session.autoNextId); session.autoNextId = null; }
       if (!session.paused) {
-        session.elapsedBeforePause += Date.now() - session.startTime;
-        session.paused = true;
-        e.target.textContent = "Resume";
-        document.getElementById("quizQuestion").textContent = "Paused";
-        document.getElementById("quizSub").textContent = "Tap Resume to continue";
+        session.elapsedBeforePause += Date.now() - session.startTime; session.paused = true; e.target.textContent = "Resume";
+        document.getElementById("quizQuestion").textContent = "Paused"; document.getElementById("quizSub").textContent = "Tap Resume to continue";
       } else {
-        session.startTime = Date.now();
-        session.paused = false;
-        e.target.textContent = "Pause";
-        const q = currentQ();
-        document.getElementById("quizQuestion").textContent = q.prompt;
-        document.getElementById("quizSub").textContent = q.sub || "";
+        session.startTime = Date.now(); session.paused = false; e.target.textContent = "Pause";
+        const q = currentQ(); document.getElementById("quizQuestion").textContent = q.prompt; document.getElementById("quizSub").textContent = q.sub || "";
       }
     });
-
     document.getElementById("quizFinishBtn").addEventListener("click", finishSession);
-    document.getElementById("quizQuitBtn").addEventListener("click", () => {
-      clearTimers();
-      showScreen("home");
-    });
+    document.getElementById("quizQuitBtn").addEventListener("click", () => { clearTimers(); showScreen("home"); });
     document.getElementById("resHomeBtn").addEventListener("click", () => showScreen("home"));
-
     document.addEventListener("keydown", (e) => {
       if (!screens.quiz.classList.contains("active") || session.paused) return;
-      if (e.key === "Enter") {
-        e.preventDefault();
-        if (session.awaitingNext) advanceQuestion();
-        else if (currentQ().type === "input") handleTypedSubmit();
-      }
+      if (e.key === "Enter") { e.preventDefault(); if (session.awaitingNext) advanceQuestion(); else if (currentQ().type === "input") handleTypedSubmit(); }
     });
 
-    // On-screen keypad toggle & keys
     document.getElementById("quizNumpadToggleBtn").addEventListener("click", () => {
       numpadEnabled = !numpadEnabled;
       try { localStorage.setItem("mm_numpad", numpadEnabled ? "1" : "0"); } catch (_) {}
-      const q = currentQ();
-      if (!q) return;
+      const q = currentQ(); if (!q) return;
       syncNumpadUI(q);
-      if (!numpadEnabled && q.type === "input" && !session.awaitingNext) {
-        quizAnswerInput.focus();
-      }
+      if (!numpadEnabled && q.type === "input" && !session.awaitingNext) quizAnswerInput.focus();
     });
-
     quizNumpad.addEventListener("click", (e) => {
-      const btn = e.target.closest("button");
-      if (!btn || session.paused) return;
-      const key = btn.dataset.key;
-      if (key === "ENTER") {
-        handleTypedSubmit();
-        return;
-      }
+      const btn = e.target.closest("button"); if (!btn || session.paused) return;
+      const k = btn.dataset.key;
+      if (k === "ENTER") { handleTypedSubmit(); return; }
       if (session.awaitingNext) return;
-      if (key === "C") quizAnswerInput.value = "";
-      else if (key === "DEL") quizAnswerInput.value = quizAnswerInput.value.slice(0, -1);
-      else quizAnswerInput.value += key;
+      if (k === "C") quizAnswerInput.value = "";
+      else if (k === "DEL") quizAnswerInput.value = quizAnswerInput.value.slice(0, -1);
+      else quizAnswerInput.value += k;
     });
 
     // --- MEMORY GAME ENGINE ---
@@ -3085,177 +1872,113 @@
       if (mem.timerId) { clearInterval(mem.timerId); mem.timerId = null; }
       if (mem.previewTimer) { clearInterval(mem.previewTimer); mem.previewTimer = null; }
       if (mem.hideTimer) { clearTimeout(mem.hideTimer); mem.hideTimer = null; }
-      mem.previewing = false;
-      memPickEl.classList.remove("preview-mode");
+      mem.previewing = false; memPickEl.classList.remove("preview-mode");
     }
-
-    function updateMemoryStats() {
+    const updateMemoryStats = () => {
       document.getElementById("memScore").textContent = `Score: ${mem.score} / ${mem.totalPairs}`;
       document.getElementById("memMoves").textContent = `Moves: ${mem.moves}`;
-    }
+    };
 
     function layoutMemoryGrid() {
       if (!mem.active) return;
-      const size = mem.size;
-      const zoom = MEM_ZOOM_STEPS[mem.zoomIdx];
+      const size = mem.size, zoom = MEM_ZOOM_STEPS[mem.zoomIdx];
       const gap = size >= 16 ? (zoom.mult > 1 ? 2 : 1) : size >= 12 ? (zoom.mult > 1 ? 3 : 2) : 5;
       const availW = Math.max(180, memBoardWrap.clientWidth - 6);
       const availH = Math.max(180, memBoardWrap.clientHeight - 6);
-      const usable = Math.min(availW, availH);
-      const fitCell = Math.max(14, Math.floor((usable - gap * (size - 1)) / size));
+      const maxCell = size <= 6 ? 105 : size <= 12 ? 72 : 56;
+      const fitCell = Math.min(maxCell, Math.max(14, Math.floor((Math.min(availW, availH) - gap * (size - 1)) / size)));
       const cell = zoom.mult === 1 ? fitCell : Math.max(28, Math.round(fitCell * zoom.mult));
       const maxDigits = MEM_LEVELS[mem.levelKey].maxPool >= 100 ? 3 : 2;
-      const fontSize = Math.max(7, Math.min(24, Math.floor(cell * (maxDigits === 3 ? 0.36 : 0.44))));
+      const fontSize = Math.max(7, Math.min(28, Math.floor(cell * (maxDigits === 3 ? 0.36 : 0.44))));
       const radius = cell >= 32 ? 7 : cell >= 20 ? 4 : 2;
 
       memGrid.style.gridTemplateColumns = `repeat(${size}, ${cell}px)`;
       memGrid.style.gridAutoRows = `${cell}px`;
       memGrid.style.gap = `${gap}px`;
       memGrid.style.fontSize = `${fontSize}px`;
-      memGrid.querySelectorAll(".mem-cell").forEach((el) => {
-        el.style.borderRadius = `${radius}px`;
-      });
-
+      for (const el of memGrid.children) el.style.borderRadius = `${radius}px`;
       document.getElementById("memZoomBtn").textContent = `Zoom: ${zoom.label}`;
     }
 
-    function generateMemoryPairs(pairCount, maxPool) {
-      const pool = [];
-      for (let i = 1; i <= maxPool; i++) pool.push(i);
-      const chosen = shuffle(pool).slice(0, pairCount);
+    function generateMemoryPairs(pairs, maxPool) {
+      const pool = Array.from({ length: maxPool }, (_, i) => i + 1);
       const deck = [];
-      for (const n of chosen) {
-        deck.push(n, n);
-      }
+      for (const n of shuffle(pool).slice(0, pairs)) deck.push(n, n);
       return shuffle(deck);
     }
 
     function endMemoryPreview() {
       if (!mem.active || !mem.previewing) return;
-      if (mem.previewTimer) {
-        clearInterval(mem.previewTimer);
-        mem.previewTimer = null;
-      }
-      mem.previewing = false;
-      memPickEl.classList.remove("preview-mode");
+      clearInterval(mem.previewTimer); mem.previewTimer = null;
+      mem.previewing = false; memPickEl.classList.remove("preview-mode");
       memPickEl.textContent = "Tap any box to reveal a number";
-
-      const cells = memGrid.children;
-      for (let i = 0; i < cells.length; i++) {
-        cells[i].classList.remove("preview");
-        cells[i].textContent = "";
-      }
-
+      for (const el of memGrid.children) { el.classList.remove("preview"); el.textContent = ""; }
       mem.startTime = Date.now();
       mem.timerId = setInterval(() => {
         if (!mem.active || mem.previewing) return;
-        const sec = (Date.now() - mem.startTime) / 1000;
-        document.getElementById("memTimer").textContent = fmtClock(sec);
+        document.getElementById("memTimer").textContent = fmtClock((Date.now() - mem.startTime) / 1000);
       }, 250);
     }
 
     function hideMismatchedPair() {
-      if (mem.hideTimer) {
-        clearTimeout(mem.hideTimer);
-        mem.hideTimer = null;
-      }
+      if (mem.hideTimer) { clearTimeout(mem.hideTimer); mem.hideTimer = null; }
       if (mem.firstIdx !== null && !mem.tiles[mem.firstIdx].matched) {
-        const c1 = memGrid.children[mem.firstIdx];
-        c1.classList.remove("revealed", "wrong");
-        c1.textContent = "";
+        const c1 = memGrid.children[mem.firstIdx]; c1.classList.remove("revealed", "wrong"); c1.textContent = "";
       }
       if (mem.secondIdx !== null && !mem.tiles[mem.secondIdx].matched) {
-        const c2 = memGrid.children[mem.secondIdx];
-        c2.classList.remove("revealed", "wrong");
-        c2.textContent = "";
+        const c2 = memGrid.children[mem.secondIdx]; c2.classList.remove("revealed", "wrong"); c2.textContent = "";
       }
-      mem.firstIdx = null;
-      mem.secondIdx = null;
+      mem.firstIdx = null; mem.secondIdx = null;
     }
 
     function startMemoryGame(levelKey) {
       clearMemoryTimers();
-      const lvl = MEM_LEVELS[levelKey];
-      const totalCells = lvl.size * lvl.size;
-      const totalPairs = totalCells / 2;
+      const lvl = MEM_LEVELS[levelKey], totalCells = lvl.size * lvl.size, totalPairs = totalCells / 2;
       const deck = generateMemoryPairs(totalPairs, lvl.maxPool);
-
       mem = {
-        levelKey,
-        size: lvl.size,
-        totalPairs,
-        tiles: deck.map((value) => ({ value, matched: false })),
-        firstIdx: null,
-        secondIdx: null,
-        score: 0,
-        moves: 0,
-        startTime: 0,
-        timerId: null,
-        previewTimer: null,
-        previewEnd: Date.now() + MEM_PREVIEW_MS,
-        previewing: true,
-        hideTimer: null,
-        zoomIdx: 0,
-        active: true
+        levelKey, size: lvl.size, totalPairs, tiles: deck.map((value) => ({ value, matched: false })),
+        firstIdx: null, secondIdx: null, score: 0, moves: 0, startTime: 0, timerId: null,
+        previewTimer: null, previewEnd: Date.now() + MEM_PREVIEW_MS, previewing: true, hideTimer: null, zoomIdx: 0, active: true
       };
-
       document.getElementById("memLevelTag").textContent = `${lvl.label} · ${lvl.size}×${lvl.size}`;
       document.getElementById("memWinBox").classList.remove("show");
-      memBoardWrap.style.display = "flex";
-      document.getElementById("memZoomBtn").style.display = "inline-block";
-      updateMemoryStats();
-      document.getElementById("memTimer").textContent = "00:00";
+      memBoardWrap.style.display = "flex"; document.getElementById("memZoomBtn").style.display = "inline-block";
+      updateMemoryStats(); document.getElementById("memTimer").textContent = "00:00";
 
-      // Show all numbers face-up during the 4-second memorize phase
       const frag = document.createDocumentFragment();
       for (let i = 0; i < totalCells; i++) {
         const btn = document.createElement("button");
-        btn.className = "mem-cell preview";
-        btn.type = "button";
-        btn.dataset.idx = i;
-        btn.textContent = String(deck[i]);
-        btn.setAttribute("aria-label", `Box ${i + 1}`);
+        btn.className = "mem-cell preview"; btn.type = "button"; btn.dataset.idx = i;
+        btn.textContent = String(deck[i]); btn.setAttribute("aria-label", `Box ${i + 1}`);
         frag.appendChild(btn);
       }
-      memGrid.innerHTML = "";
-      memGrid.appendChild(frag);
-      memBoardWrap.scrollTop = 0;
-      memBoardWrap.scrollLeft = 0;
+      memGrid.innerHTML = ""; memGrid.appendChild(frag);
+      memBoardWrap.scrollTop = 0; memBoardWrap.scrollLeft = 0;
 
-      let lastSecLeft = Math.ceil(MEM_PREVIEW_MS / 1000);
+      let lastSec = Math.ceil(MEM_PREVIEW_MS / 1000);
       memPickEl.classList.add("preview-mode");
-      memPickEl.textContent = `Memorize! Hiding in ${lastSecLeft}s (tap to start)`;
-
+      memPickEl.textContent = `Memorize! Hiding in ${lastSec}s (tap to start)`;
       showScreen("memPlay");
       requestAnimationFrame(() => layoutMemoryGrid());
 
       mem.previewTimer = setInterval(() => {
         if (!mem.active || !mem.previewing) return;
-        const remainingMs = mem.previewEnd - Date.now();
-        if (remainingMs <= 0) {
-          endMemoryPreview();
-          return;
-        }
-        const secLeft = Math.ceil(remainingMs / 1000);
-        if (secLeft !== lastSecLeft) {
-          lastSecLeft = secLeft;
-          memPickEl.textContent = `Memorize! Hiding in ${secLeft}s (tap to start)`;
-        }
+        const leftMs = mem.previewEnd - Date.now();
+        if (leftMs <= 0) { endMemoryPreview(); return; }
+        const sec = Math.ceil(leftMs / 1000);
+        if (sec !== lastSec) { lastSec = sec; memPickEl.textContent = `Memorize! Hiding in ${sec}s (tap to start)`; }
       }, 100);
     }
 
     function finishMemoryGame() {
-      const elapsedSec = Math.max(1, Math.round((Date.now() - mem.startTime) / 1000));
-      clearMemoryTimers();
-      mem.active = false;
+      const sec = Math.max(1, Math.round((Date.now() - mem.startTime) / 1000));
+      clearMemoryTimers(); mem.active = false;
       const lvl = MEM_LEVELS[mem.levelKey];
-      const efficiency = mem.moves > 0 ? Math.round((mem.totalPairs / mem.moves) * 100) : 0;
-
       document.getElementById("memWinTitle").textContent = `${lvl.label} (${lvl.size}×${lvl.size}) Cleared!`;
       document.getElementById("memWinScore").textContent = `${mem.score} / ${mem.totalPairs}`;
       document.getElementById("memWinMoves").textContent = String(mem.moves);
-      document.getElementById("memWinTime").textContent = fmtClock(elapsedSec);
-      document.getElementById("memWinAcc").textContent = `${efficiency}%`;
+      document.getElementById("memWinTime").textContent = fmtClock(sec);
+      document.getElementById("memWinAcc").textContent = `${mem.moves ? Math.round((mem.totalPairs / mem.moves) * 100) : 0}%`;
       memPickEl.textContent = "All pairs matched!";
       document.getElementById("memZoomBtn").style.display = "none";
       memBoardWrap.style.display = "none";
@@ -3265,107 +1988,54 @@
       setTimeout(() => playTone(784, 0.22, "sine"), 240);
     }
 
-    memPickEl.addEventListener("click", () => {
-      if (mem.active && mem.previewing) endMemoryPreview();
-    });
-
+    memPickEl.addEventListener("click", () => { if (mem.active && mem.previewing) endMemoryPreview(); });
     memGrid.addEventListener("click", (e) => {
       if (!mem.active || mem.previewing) return;
-      const cell = e.target.closest(".mem-cell");
-      if (!cell) return;
-      const idx = Number(cell.dataset.idx);
-      const tile = mem.tiles[idx];
+      const cell = e.target.closest(".mem-cell"); if (!cell) return;
+      const idx = Number(cell.dataset.idx), tile = mem.tiles[idx];
       if (!tile || tile.matched) return;
-
-      if (mem.hideTimer) {
-        hideMismatchedPair();
-      }
-
+      if (mem.hideTimer) hideMismatchedPair();
       if (mem.firstIdx === idx) return;
 
-      cell.classList.add("revealed");
-      cell.textContent = String(tile.value);
-
+      cell.classList.add("revealed"); cell.textContent = String(tile.value);
       if (mem.firstIdx === null) {
-        mem.firstIdx = idx;
-        memPickEl.textContent = `1st Pick: ${tile.value}`;
-        playTone(520, 0.06, "sine");
-        return;
+        mem.firstIdx = idx; memPickEl.textContent = `1st Pick: ${tile.value}`; playTone(520, 0.06, "sine"); return;
       }
 
-      mem.secondIdx = idx;
-      mem.moves++;
-      const firstTile = mem.tiles[mem.firstIdx];
-      const firstCell = memGrid.children[mem.firstIdx];
-
-      if (firstTile.value === tile.value) {
-        firstTile.matched = true;
-        tile.matched = true;
-        firstCell.classList.remove("revealed");
-        cell.classList.remove("revealed");
-        firstCell.classList.add("matched");
-        cell.classList.add("matched");
-        firstCell.disabled = true;
-        cell.disabled = true;
-        mem.score++;
-        mem.firstIdx = null;
-        mem.secondIdx = null;
+      mem.secondIdx = idx; mem.moves++;
+      const t1 = mem.tiles[mem.firstIdx], c1 = memGrid.children[mem.firstIdx];
+      if (t1.value === tile.value) {
+        t1.matched = true; tile.matched = true;
+        c1.classList.remove("revealed"); cell.classList.remove("revealed");
+        c1.classList.add("matched"); cell.classList.add("matched");
+        c1.disabled = true; cell.disabled = true;
+        mem.score++; mem.firstIdx = null; mem.secondIdx = null;
         memPickEl.textContent = `Match: ${tile.value}! (+1 point)`;
-        updateMemoryStats();
-        playTone(660, 0.11, "sine");
-
-        if (mem.score === mem.totalPairs) {
-          finishMemoryGame();
-        }
+        updateMemoryStats(); playTone(660, 0.11, "sine");
+        if (mem.score === mem.totalPairs) finishMemoryGame();
       } else {
-        firstCell.classList.add("wrong");
-        cell.classList.add("wrong");
-        memPickEl.textContent = `${firstTile.value} ≠ ${tile.value}`;
-        updateMemoryStats();
-        playTone(220, 0.13, "sawtooth");
-
+        c1.classList.add("wrong"); cell.classList.add("wrong");
+        memPickEl.textContent = `${t1.value} ≠ ${tile.value}`;
+        updateMemoryStats(); playTone(220, 0.13, "sawtooth");
         mem.hideTimer = setTimeout(() => {
           hideMismatchedPair();
-          if (mem.active) {
-            memPickEl.textContent = "Tap any box to reveal a number";
-          }
+          if (mem.active) memPickEl.textContent = "Tap any box to reveal a number";
         }, 750);
       }
     });
 
-    document.querySelectorAll(".mem-level-btn").forEach((btn) => {
-      btn.addEventListener("click", () => startMemoryGame(btn.dataset.level));
-    });
-    document.getElementById("memMenuBackBtn").addEventListener("click", () => {
-      clearMemoryTimers();
-      mem.active = false;
-      showScreen("home");
-    });
-    document.getElementById("memBackLevelsBtn").addEventListener("click", () => {
-      clearMemoryTimers();
-      mem.active = false;
-      showScreen("gameMenu");
-    });
+    document.querySelectorAll(".mem-level-btn").forEach((btn) => btn.addEventListener("click", () => startMemoryGame(btn.dataset.level)));
+    document.getElementById("memMenuBackBtn").addEventListener("click", () => { clearMemoryTimers(); mem.active = false; showScreen("home"); });
+    document.getElementById("memBackLevelsBtn").addEventListener("click", () => { clearMemoryTimers(); mem.active = false; showScreen("gameMenu"); });
     document.getElementById("memRestartBtn").addEventListener("click", () => startMemoryGame(mem.levelKey));
     document.getElementById("memWinAgainBtn").addEventListener("click", () => startMemoryGame(mem.levelKey));
-    document.getElementById("memWinLevelsBtn").addEventListener("click", () => {
-      clearMemoryTimers();
-      mem.active = false;
-      showScreen("gameMenu");
-    });
-    document.getElementById("memZoomBtn").addEventListener("click", () => {
-      mem.zoomIdx = (mem.zoomIdx + 1) % MEM_ZOOM_STEPS.length;
-      layoutMemoryGrid();
-    });
-    window.addEventListener("resize", () => {
-      if (screens.memPlay.classList.contains("active")) layoutMemoryGrid();
-    });
+    document.getElementById("memWinLevelsBtn").addEventListener("click", () => { clearMemoryTimers(); mem.active = false; showScreen("gameMenu"); });
+    document.getElementById("memZoomBtn").addEventListener("click", () => { mem.zoomIdx = (mem.zoomIdx + 1) % MEM_ZOOM_STEPS.length; layoutMemoryGrid(); });
+    window.addEventListener("resize", () => { if (screens.memPlay.classList.contains("active")) layoutMemoryGrid(); });
 
     // --- SERVICE WORKER ---
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("/sw.js").catch(() => {});
-      });
+      window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
     }
   </script>
 </body>
